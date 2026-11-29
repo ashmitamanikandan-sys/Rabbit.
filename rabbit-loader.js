@@ -1,288 +1,303 @@
 /**
- * RABBIT Mandatory Loading Experience (Part 2)
- * Ensures a minimum 2.0-second branded transition experience with hopping rabbit,
- * minimal book motif, rotating poetic lines, and zero layout jumping.
+ * ============================================================================
+ * RABBIT 2.0 — SMART VECTOR LOADER & READINESS COORDINATOR (rabbit-loader.js)
+ * Implements Section 09:
+ * - Pure black #050505 background
+ * - Minimal code-based vector animation: small lilac rabbit hopping into an outlined hole
+ * - 20 authentic randomized witty quotes
+ * - Minimum 2.0-second delay AND actual data & cover asset readiness coordination
+ * ============================================================================
  */
-(function() {
-  "use strict";
 
-  const POETIC_LINES = [
-    "Every page hides another universe.",
-    "Curiosity looks good on you.",
-    "Some stories find you.",
-    "Your next obsession is a page away."
+(function(window) {
+  'use strict';
+
+  var WITTY_QUOTES = [
+    "good taste takes a second. yours might take two.",
+    "you're cute when you're curious.",
+    "finding you something worth obsessing over.",
+    "emotionally unavailable? try fictional characters.",
+    "setting you up with your next literary crush.",
+    "plot twist: you're going to love it here.",
+    "patience, pretty mind.",
+    "flirting with your curiosity.",
+    "your type? we're looking through the library.",
+    "a little mystery looks good on you.",
+    "don't rush a good plot.",
+    "finding books with better chemistry.",
+    "your next obsession is loading.",
+    "making curiosity look good.",
+    "preparing a rather attractive plot twist.",
+    "consider this our first chapter.",
+    "looks like you've got a thing for good stories.",
+    "falling down the rabbit hole looks good on you.",
+    "a little suspense never hurt a good story.",
+    "currently matchmaking you with books."
   ];
 
-  let activeLineIndex = 0;
-  let overlayEl = null;
-  let startTime = 0;
-  let minDurationTimer = null;
-  let isReadySignalReceived = false;
-  let isShowing = false;
+  var lastQuoteIndex = -1;
+  var loaderOverlay = null;
+  var showStartTime = 0;
+  var MIN_DURATION_MS = 2000;
+  var isFeedReady = false;
+  var isShowing = false;
+  var readyCallback = null;
 
-  function ensureStyles() {
-    if (document.getElementById("rabbit-loader-style")) return;
-    const style = document.createElement("style");
-    style.id = "rabbit-loader-style";
-    style.textContent = `
-      #rabbit-loader-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background-color: #050505;
-        background-image: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.12) 0%, rgba(5, 5, 5, 0.98) 75%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        opacity: 1;
-        transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease;
-        visibility: visible;
-        pointer-events: all;
-        user-select: none;
-      }
-      #rabbit-loader-overlay.fade-out {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
-
-      .rabbit-loader-stage {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 24px;
-        max-width: 360px;
-        position: relative;
-      }
-
-      /* Hopping Rabbit & Floating Book Horizon */
-      .rabbit-hopper-track {
-        position: relative;
-        width: 140px;
-        height: 80px;
-        margin-bottom: 24px;
-      }
-
-      .rabbit-book-motif {
-        position: absolute;
-        bottom: 8px;
-        right: 14px;
-        width: 38px;
-        height: 26px;
-        opacity: 0.85;
-      }
-
-      .rabbit-hopping-figure {
-        position: absolute;
-        bottom: 10px;
-        left: 12px;
-        width: 44px;
-        height: 44px;
-        animation: rabbit-hop-cycle 1.15s cubic-bezier(0.28, 0, 0.2, 1) infinite;
-        transform-origin: 50% 100%;
-      }
-
-      .rabbit-shadow {
-        position: absolute;
-        bottom: 6px;
-        left: 20px;
-        width: 32px;
-        height: 7px;
-        background: radial-gradient(ellipse, rgba(167, 139, 250, 0.35) 0%, rgba(0, 0, 0, 0.7) 70%, transparent 100%);
-        border-radius: 50%;
-        animation: rabbit-shadow-pulse 1.15s cubic-bezier(0.28, 0, 0.2, 1) infinite;
-      }
-
-      @keyframes rabbit-hop-cycle {
-        0%, 100% {
-          transform: translate(0, 0) scale(1, 0.92);
-        }
-        25% {
-          transform: translate(16px, -24px) scale(0.94, 1.06) rotate(6deg);
-        }
-        50% {
-          transform: translate(32px, -32px) scale(0.96, 1.04) rotate(0deg);
-        }
-        75% {
-          transform: translate(48px, -12px) scale(1.02, 0.98) rotate(-4deg);
-        }
-        88% {
-          transform: translate(56px, 0) scale(1.12, 0.88);
-        }
-        94% {
-          transform: translate(28px, 0) scale(0.98, 1);
-        }
-      }
-
-      @keyframes rabbit-shadow-pulse {
-        0%, 100% {
-          transform: scale(1);
-          opacity: 0.7;
-        }
-        50% {
-          transform: scale(0.5);
-          opacity: 0.2;
-        }
-      }
-
-      .rabbit-loader-brand {
-        font-size: 20px;
-        font-weight: 800;
-        letter-spacing: -0.04em;
-        color: #F5F2F8;
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        margin-bottom: 12px;
-      }
-      .rabbit-loader-brand .accent {
-        color: #A78BFA;
-      }
-
-      .rabbit-loader-quote {
-        font-family: "Iowan Old Style", "Baskerville", Georgia, serif;
-        font-style: italic;
-        font-size: 15px;
-        line-height: 1.5;
-        color: #A9A3B2;
-        min-height: 44px;
-        margin: 0;
-        transition: opacity 0.3s ease;
-      }
-
-      .rabbit-loader-subtle {
-        font-size: 10px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: #7A7485;
-        margin-top: 18px;
-        font-weight: 600;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .rabbit-hopping-figure {
-          animation: none !important;
-          transform: none !important;
-        }
-        .rabbit-shadow {
-          animation: none !important;
-        }
-      }
-    `;
-    document.head.appendChild(style);
+  function getRandomQuote() {
+    var idx;
+    do {
+      idx = Math.floor(Math.random() * WITTY_QUOTES.length);
+    } while (idx === lastQuoteIndex && WITTY_QUOTES.length > 1);
+    lastQuoteIndex = idx;
+    return WITTY_QUOTES[idx];
   }
 
-  function createOverlay() {
-    ensureStyles();
-    if (overlayEl) return overlayEl;
+  function ensureLoaderDOM() {
+    if (loaderOverlay) return;
 
-    overlayEl = document.createElement("div");
-    overlayEl.id = "rabbit-loader-overlay";
-    overlayEl.setAttribute("aria-live", "polite");
-    overlayEl.setAttribute("role", "status");
+    var el = document.createElement('div');
+    el.id = 'rabbit-smart-loader';
+    el.className = 'rabbit-loader-container';
+    el.innerHTML = `
+      <style>
+        .rabbit-loader-container {
+          position: fixed;
+          inset: 0;
+          z-index: 999999;
+          background-color: #050505;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+        }
+        .rabbit-loader-container.active {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: all;
+        }
 
-    // Rotating quote
-    const quote = POETIC_LINES[activeLineIndex % POETIC_LINES.length];
-    activeLineIndex++;
+        .rabbit-loader-stage {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          padding: 24px;
+          max-width: 420px;
+        }
 
-    overlayEl.innerHTML = `
+        /* Minimal code-based vector animation: Rabbit hopping into hole */
+        .rabbit-hop-track {
+          position: relative;
+          width: 140px;
+          height: 70px;
+          margin-bottom: 28px;
+        }
+
+        /* Small outlined rabbit hole with subtle lilac glow */
+        .rabbit-hole-svg {
+          position: absolute;
+          bottom: 4px;
+          right: 16px;
+          width: 46px;
+          height: 14px;
+        }
+
+        .rabbit-hole-ellipse {
+          fill: #000000;
+          stroke: #BCA6FF;
+          stroke-width: 1.5;
+          filter: drop-shadow(0 0 6px rgba(188, 166, 255, 0.4));
+        }
+
+        /* Minimal lilac rabbit silhouette making short hop and jumping in */
+        .rabbit-figure-wrap {
+          position: absolute;
+          bottom: 10px;
+          left: 14px;
+          width: 32px;
+          height: 32px;
+          animation: rabbit-dive-cycle 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          transform-origin: 50% 100%;
+        }
+
+        @keyframes rabbit-dive-cycle {
+          0% {
+            transform: translate(0, 0) scale(1, 1);
+            opacity: 1;
+          }
+          25% {
+            /* Short anticipation hop */
+            transform: translate(16px, -18px) scale(0.95, 1.08) rotate(8deg);
+            opacity: 1;
+          }
+          45% {
+            /* Arc over the hole */
+            transform: translate(44px, -24px) scale(1.05, 0.95) rotate(22deg);
+            opacity: 1;
+          }
+          65% {
+            /* Diving headfirst down into the hole */
+            transform: translate(66px, -2px) scale(0.7, 1.3) rotate(65deg);
+            opacity: 0.9;
+          }
+          75% {
+            /* Disappears inside the hole */
+            transform: translate(74px, 12px) scale(0.3, 0.4) rotate(85deg);
+            opacity: 0;
+          }
+          92% {
+            /* Reset underground */
+            transform: translate(0, 0) scale(0.8, 0.8);
+            opacity: 0;
+          }
+          100% {
+            transform: translate(0, 0) scale(1, 1);
+            opacity: 1;
+          }
+        }
+
+        .rabbit-loader-quote {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #BCA6FF;
+          letter-spacing: 0.2px;
+          min-height: 24px;
+          max-width: 340px;
+          font-weight: 400;
+        }
+
+        .rabbit-loader-retry {
+          margin-top: 18px;
+          display: none;
+        }
+        .rabbit-loader-retry.show {
+          display: block;
+        }
+        .rabbit-retry-btn {
+          border: 1px solid rgba(188, 166, 255, 0.4);
+          color: #BCA6FF;
+          padding: 8px 18px;
+          border-radius: 9999px;
+          font-size: 13px;
+          cursor: pointer;
+        }
+      </style>
+
       <div class="rabbit-loader-stage">
-        <div class="rabbit-hopper-track" aria-hidden="true">
-          <div class="rabbit-shadow"></div>
-          
-          <!-- Hopping Rabbit SVG -->
-          <svg class="rabbit-hopping-figure" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Ears with soft cosmic lilac gradient -->
-            <path d="M16 19C16 11 19 3 22 3C25 3 25 11 23 18" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M21 20C22 13 26 5 29 6C32 7 30 14 27 20" stroke="#C4B5FD" stroke-width="2.6" stroke-linecap="round"/>
-            <!-- Rabbit Body -->
-            <ellipse cx="20" cy="28" rx="12" ry="9" fill="#F5F2F8"/>
-            <circle cx="26" cy="23" r="7" fill="#F5F2F8"/>
-            <!-- Eye -->
-            <circle cx="28" cy="22" r="1.3" fill="#8B5CF6"/>
-            <!-- Little Fluffy Tail -->
-            <circle cx="9" cy="27" r="3.2" fill="#E0D7F5"/>
-            <!-- Paws -->
-            <ellipse cx="25" cy="35" rx="4" ry="2.2" fill="#E9E2F8"/>
-            <ellipse cx="14" cy="35" rx="4.5" ry="2.2" fill="#E9E2F8"/>
+        <div class="rabbit-hop-track">
+          <!-- Outlined hole -->
+          <svg class="rabbit-hole-svg" viewBox="0 0 46 14">
+            <ellipse class="rabbit-hole-ellipse" cx="23" cy="7" rx="21" ry="5.5" />
           </svg>
 
-          <!-- Minimal Open Book Motif -->
-          <svg class="rabbit-book-motif" viewBox="0 0 38 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19 8C14 4 6 5 2 7V22C6 20 14 19 19 23C24 19 32 20 36 22V7C32 5 24 4 19 8Z" fill="#131217" stroke="#A78BFA" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M19 8V23" stroke="#8B5CF6" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="7" y1="11" x2="14" y2="10" stroke="rgba(216,197,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="7" y1="15" x2="15" y2="14" stroke="rgba(216,197,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="23" y1="10" x2="31" y2="11" stroke="rgba(216,197,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="23" y1="14" x2="31" y2="15" stroke="rgba(216,197,255,0.4)" stroke-width="1.2" stroke-linecap="round"/>
-          </svg>
+          <!-- Hopping Rabbit Silhouette -->
+          <div class="rabbit-figure-wrap">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="#BCA6FF">
+              <!-- Minimal geometric rabbit silhouette -->
+              <!-- Body -->
+              <ellipse cx="14" cy="22" rx="10" ry="7" />
+              <!-- Head -->
+              <circle cx="21" cy="15" r="5.5" />
+              <!-- Ears -->
+              <path d="M19 14 C 18 8, 20 4, 21.5 3.5 C 23 4, 22 8, 21 14 Z" />
+              <path d="M22 13 C 22.5 8, 25 5, 26 5.5 C 27 6.5, 25 9, 23.5 13.5 Z" />
+              <!-- Tail -->
+              <circle cx="4" cy="20" r="2.5" fill="#E3D7FF" />
+            </svg>
+          </div>
         </div>
 
-        <div class="rabbit-loader-brand">RABBIT<span class="accent">.</span></div>
-        <p class="rabbit-loader-quote">&ldquo;${quote}&rdquo;</p>
-        <span class="rabbit-loader-subtle">Entering the Burrow</span>
+        <div class="rabbit-loader-quote" id="rabbit-loader-quote-text"></div>
+        <div class="rabbit-loader-retry" id="rabbit-loader-retry-box">
+          <button class="rabbit-retry-btn" onclick="window.RabbitLoader.retry()">Tap to reload feed</button>
+        </div>
       </div>
     `;
 
-    document.body.appendChild(overlayEl);
-    return overlayEl;
+    document.body.appendChild(el);
+    loaderOverlay = el;
   }
 
   window.RabbitLoader = {
     /**
-     * Shows the loader. Returns a promise or completion handler.
-     * Guaranteed minimum duration: 2000ms.
+     * Show the loader with a randomized witty quote and begin countdown
      */
-    show: function(customLine) {
-      if (isShowing) return;
+    show: function(customText) {
+      ensureLoaderDOM();
       isShowing = true;
-      isReadySignalReceived = false;
-      startTime = Date.now();
+      isFeedReady = false;
+      showStartTime = Date.now();
 
-      const el = createOverlay();
-      el.classList.remove("fade-out");
-      el.style.display = "flex";
-
-      if (customLine) {
-        const qEl = el.querySelector(".rabbit-loader-quote");
-        if (qEl) qEl.innerHTML = `&ldquo;${customLine}&rdquo;`;
+      var quoteEl = document.getElementById('rabbit-loader-quote-text');
+      if (quoteEl) {
+        quoteEl.textContent = customText || getRandomQuote();
       }
+
+      var retryBox = document.getElementById('rabbit-loader-retry-box');
+      if (retryBox) retryBox.classList.remove('show');
+
+      loaderOverlay.classList.add('active');
+
+      // Safety timeout: if after 10s something failed, show retry button
+      setTimeout(function() {
+        if (isShowing && !isFeedReady && retryBox) {
+          retryBox.classList.add('show');
+        }
+      }, 10000);
     },
 
     /**
-     * Signals that the underlying feed/content is ready.
-     * The loader will NOT dismiss until at least 2000ms have elapsed since show().
+     * Signal that data and cover images are ready
      */
-    ready: function(onDismissed) {
-      isReadySignalReceived = true;
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 2000 - elapsed);
+    ready: function(callback) {
+      isFeedReady = true;
+      if (typeof callback === 'function') readyCallback = callback;
 
-      clearTimeout(minDurationTimer);
-      minDurationTimer = setTimeout(() => {
+      var elapsed = Date.now() - showStartTime;
+      var remaining = Math.max(0, MIN_DURATION_MS - elapsed);
+
+      setTimeout(function() {
         if (!isShowing) return;
-        if (overlayEl) {
-          overlayEl.classList.add("fade-out");
-          setTimeout(() => {
-            overlayEl.style.display = "none";
-            isShowing = false;
-            if (typeof onDismissed === "function") onDismissed();
-          }, 450);
-        } else {
-          isShowing = false;
-          if (typeof onDismissed === "function") onDismissed();
+        loaderOverlay.classList.remove('active');
+        isShowing = false;
+        if (readyCallback) {
+          readyCallback();
+          readyCallback = null;
         }
       }, remaining);
     },
 
     /**
-     * Quick check if loader is actively covering screen.
+     * Preload and decode a cover image to ensure zero flash before revealing
      */
-    isActive: function() {
-      return isShowing;
+    preloadCover: function(url) {
+      return new Promise(function(resolve) {
+        if (!url) return resolve();
+        var img = new Image();
+        img.onload = function() {
+          if ('decode' in img) {
+            img.decode().then(resolve).catch(resolve);
+          } else {
+            resolve();
+          }
+        };
+        img.onerror = resolve;
+        img.src = url;
+      });
+    },
+
+    retry: function() {
+      if (window.rabbitApp && typeof window.rabbitApp.loadFeedContent === 'function') {
+        window.rabbitApp.loadFeedContent();
+      } else {
+        window.location.reload();
+      }
     }
   };
-})();
+
+})(window);

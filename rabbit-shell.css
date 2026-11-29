@@ -1,0 +1,1269 @@
+/* ==========================================================================
+   RABBIT — UNIFIED DESIGN SYSTEM & APPLICATION SHELL (rabbit-shell.css)
+   Clean, editorial, minimalistic, Gen Z-first book discovery.
+   Near-black #050505, soft white #F7F4FF, restrained lilac #BCA6FF.
+   ========================================================================== */
+
+:root {
+  --rabbit-bg: #050505;
+  --rabbit-surface: #0e0d14;
+  --rabbit-surface-hover: #171522;
+  --rabbit-border: rgba(255, 255, 255, 0.08);
+  --rabbit-border-hover: rgba(188, 166, 255, 0.3);
+  --rabbit-text: #F7F4FF;
+  --rabbit-muted: #9E96B0;
+  --rabbit-subtle: #6b657e;
+  --rabbit-lilac: #BCA6FF;
+  --rabbit-violet: #8B5CF6;
+  --rabbit-violet-soft: #A78BFA;
+  --rabbit-lilac-light: #D8C5FF;
+  --rabbit-glow: rgba(188, 166, 255, 0.22);
+  --rabbit-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --rabbit-font-serif: "Newsreader", "Playfair Display", Georgia, "Times New Roman", serif;
+  --sidebar-w: 72px;
+}
+
+/* Global Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  background-color: var(--rabbit-bg);
+  color: var(--rabbit-text);
+  font-family: var(--rabbit-font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Hide native scrollbars cleanly across all browsers while retaining natural scroll */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ==========================================================================
+   05 & 06. SHARED APPLICATION SHELL & ICON-ONLY SIDEBAR
+   ========================================================================== */
+
+#rabbit-app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--rabbit-bg);
+  position: relative;
+}
+
+/* Persistent Left Desktop Sidebar */
+.rabbit-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background-color: #050505;
+  border-right: 1px solid var(--rabbit-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 28px;
+  z-index: 1000;
+  transition: width 0.2s ease;
+}
+
+.rabbit-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.rabbit-sidebar-logo {
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rabbit-sidebar-logo:hover {
+  transform: scale(1.08);
+}
+
+.rabbit-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Icon-only nav button with tooltip */
+.rabbit-nav-item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rabbit-muted);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  outline: none;
+}
+
+.rabbit-nav-item svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  transition: all 0.2s ease;
+}
+
+.rabbit-nav-item:hover {
+  color: var(--rabbit-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.rabbit-nav-item.active {
+  color: var(--rabbit-lilac);
+  background-color: rgba(188, 166, 255, 0.12);
+  box-shadow: 0 0 16px rgba(188, 166, 255, 0.2);
+}
+
+.rabbit-nav-item.active svg {
+  stroke: var(--rabbit-lilac);
+}
+
+/* Tooltip on hover (desktop only) */
+@media (min-width: 769px) {
+  .rabbit-nav-item::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background-color: #171522;
+    color: var(--rabbit-text);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--rabbit-border);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    z-index: 1001;
+  }
+
+  .rabbit-nav-item:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.rabbit-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Main Content Workspace */
+.rabbit-main-workspace {
+  margin-left: var(--sidebar-w);
+  width: calc(100vw - var(--sidebar-w));
+  min-height: 100vh;
+  position: relative;
+  background-color: var(--rabbit-bg);
+}
+
+/* ==========================================================================
+   07 & 08. INTRODUCTION & GENRE SELECTION
+   ========================================================================== */
+
+.rabbit-landing-screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  position: relative;
+  background-color: var(--rabbit-bg);
+}
+
+.rabbit-landing-content {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: rabbit-fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rabbit-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--rabbit-lilac);
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.rabbit-hero-title {
+  font-size: clamp(48px, 8vw, 76px);
+  letter-spacing: -2.8px;
+  line-height: 1.02;
+  margin-bottom: 20px;
+  color: var(--rabbit-text);
+}
+
+.rabbit-hero-title .accent {
+  color: var(--rabbit-lilac);
+  background: linear-gradient(125deg, #d8c5ff 0%, #bca6ff 50%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rabbit-hero-desc {
+  font-size: 17px;
+  line-height: 1.65;
+  color: #C7C7C7;
+  max-width: 480px;
+  margin-bottom: 36px;
+}
+
+.rabbit-primary-btn {
+  background: linear-gradient(135deg, #d8c5ff 0%, #bca6ff 50%, #8b5cf6 100%);
+  color: #0d0a14;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  padding: 15px 36px;
+  border-radius: 9999px;
+  box-shadow: 0 6px 24px rgba(188, 166, 255, 0.25);
+  transition: all 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rabbit-primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(188, 166, 255, 0.4);
+}
+
+.rabbit-primary-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.rabbit-subtle-hint {
+  font-size: 13px;
+  color: var(--rabbit-subtle);
+  margin-top: 22px;
+}
+
+/* Genre Selection Screen */
+.rabbit-genres-screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px 80px;
+  text-align: center;
+  animation: rabbit-fade-in 0.45s ease both;
+}
+
+.rabbit-genres-box {
+  max-width: 860px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rabbit-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 32px 0 40px;
+  max-width: 800px;
+}
+
+.rabbit-chip {
+  background-color: #14121b;
+  color: #B5AFC2;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+
+.rabbit-chip:hover {
+  border-color: var(--rabbit-border-hover);
+  color: var(--rabbit-text);
+  transform: translateY(-1px);
+}
+
+.rabbit-chip.active {
+  background-color: var(--rabbit-lilac);
+  color: #0d0a14;
+  border-color: var(--rabbit-lilac);
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(188, 166, 255, 0.35);
+  transform: scale(1.02);
+}
+
+.rabbit-chip.wild-burrow {
+  border-color: rgba(188, 166, 255, 0.35);
+}
+
+.rabbit-chip.wild-burrow.active {
+  background: linear-gradient(135deg, #d8c5ff, #a78bfa);
+}
+
+/* ==========================================================================
+   10 & 11. HOME — FULL-SCREEN EDITORIAL INFINITE FEED
+   ========================================================================== */
+
+.rabbit-feed-container {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  background-color: var(--rabbit-bg);
+  /* Unrestricted, natural vertical scroll — ZERO scroll snap */
+  overflow-y: visible;
+}
+
+.rabbit-book-screen {
+  min-height: 90vh;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 48px;
+  position: relative;
+}
+
+.rabbit-book-composition {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Left Column: Large Book Cover (42%) */
+.rabbit-book-visual {
+  flex: 0 0 42%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.rabbit-ambient-glow {
+  position: absolute;
+  inset: -15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ambient-color, rgba(188, 166, 255, 0.16)) 0%, transparent 70%);
+  filter: blur(48px);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: background 0.5s ease;
+}
+
+.rabbit-cover-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 4px 16px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background-color: #14121b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rabbit-cover-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rabbit-cover-frame:hover img {
+  transform: scale(1.02);
+}
+
+/* Fallback Designed Typographic Cover */
+.rabbit-typographic-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 24px;
+  background: linear-gradient(145deg, #181424, #0a0810);
+  border: 1px solid var(--rabbit-border);
+  color: var(--rabbit-text);
+  text-align: center;
+}
+
+.rabbit-typographic-genre {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rabbit-lilac);
+  font-weight: 700;
+}
+
+.rabbit-typographic-title {
+  font-family: var(--rabbit-font-serif);
+  font-size: 26px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.rabbit-typographic-author {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--rabbit-muted);
+}
+
+/* Right Column: Editorial & Insights (58%) */
+.rabbit-book-details {
+  flex: 1 1 58%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+  position: relative;
+  z-index: 2;
+}
+
+.rabbit-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.rabbit-genre-pill {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--rabbit-lilac);
+  background-color: rgba(188, 166, 255, 0.1);
+  border: 1px solid rgba(188, 166, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 9999px;
+}
+
+.rabbit-chapter-pill {
+  font-size: 13px;
+  color: var(--rabbit-muted);
+  font-weight: 500;
+}
+
+.rabbit-follow-btn {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rabbit-muted);
+  border: 1px solid var(--rabbit-border);
+  border-radius: 9999px;
+  padding: 4px 14px;
+  transition: all 0.2s ease;
+}
+
+.rabbit-follow-btn:hover {
+  border-color: var(--rabbit-lilac);
+  color: var(--rabbit-text);
+}
+
+.rabbit-follow-btn.following {
+  color: var(--rabbit-lilac);
+  border-color: var(--rabbit-lilac);
+  background-color: rgba(188, 166, 255, 0.1);
+}
+
+.rabbit-book-title {
+  font-family: var(--rabbit-font-serif);
+  font-size: clamp(34px, 4.2vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  color: var(--rabbit-text);
+  font-weight: 700;
+}
+
+.rabbit-book-author {
+  font-size: 16px;
+  color: var(--rabbit-muted);
+  letter-spacing: 0.4px;
+  margin-top: -6px;
+}
+
+.rabbit-hook-box {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #E2DAF5;
+  border-left: 2px solid var(--rabbit-lilac);
+  padding-left: 14px;
+  margin: 6px 0 4px;
+}
+
+.rabbit-insight-text {
+  font-size: 16px;
+  line-height: 1.78;
+  color: #D6D1E3;
+  max-width: 62ch;
+  white-space: pre-line;
+}
+
+.rabbit-readmore-trigger {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rabbit-lilac);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  transition: opacity 0.2s ease;
+  margin-top: 4px;
+}
+
+.rabbit-readmore-trigger:hover {
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   12. INTERACTION BUTTONS — EXACT ALIGNMENT (Like · Comment · Save · Share)
+   ========================================================================== */
+
+.rabbit-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rabbit-border);
+}
+
+.rabbit-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rabbit-muted);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.rabbit-action-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  transition: transform 0.2s ease, stroke 0.2s ease, fill 0.2s ease;
+}
+
+.rabbit-action-btn:hover {
+  color: var(--rabbit-text);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.rabbit-action-btn:active {
+  transform: scale(0.95);
+}
+
+/* Active Like */
+.rabbit-action-btn.liked {
+  color: #F43F5E;
+}
+.rabbit-action-btn.liked svg {
+  fill: #F43F5E;
+  stroke: #F43F5E;
+}
+
+/* Active Save */
+.rabbit-action-btn.saved {
+  color: var(--rabbit-lilac);
+}
+.rabbit-action-btn.saved svg {
+  fill: var(--rabbit-lilac);
+  stroke: var(--rabbit-lilac);
+}
+
+/* ==========================================================================
+   13. COMMENT SIDE PANEL / OVERLAY
+   ========================================================================== */
+
+.rabbit-comment-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.rabbit-comment-drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rabbit-comment-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 440px;
+  max-width: 100vw;
+  background-color: #0b0a11;
+  border-left: 1px solid var(--rabbit-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 2001;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rabbit-comment-drawer.open {
+  transform: translateX(0);
+}
+
+.rabbit-comment-header {
+  padding: 24px;
+  border-bottom: 1px solid var(--rabbit-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rabbit-comment-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.rabbit-comment-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-comment-close:hover {
+  color: var(--rabbit-text);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.rabbit-comment-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rabbit-comment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.rabbit-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.rabbit-comment-author {
+  font-weight: 600;
+  color: var(--rabbit-text);
+}
+
+.rabbit-comment-time {
+  color: var(--rabbit-subtle);
+  font-size: 12px;
+}
+
+.rabbit-comment-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #D6D1E3;
+}
+
+.rabbit-comment-input-box {
+  padding: 20px 24px;
+  border-top: 1px solid var(--rabbit-border);
+  display: flex;
+  gap: 10px;
+}
+
+.rabbit-comment-input {
+  flex: 1;
+  background-color: #14121d;
+  border: 1px solid var(--rabbit-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--rabbit-text);
+  font-size: 14px;
+  outline: none;
+}
+
+.rabbit-comment-input:focus {
+  border-color: var(--rabbit-lilac);
+}
+
+.rabbit-comment-send {
+  background-color: var(--rabbit-lilac);
+  color: #0b0a11;
+  font-weight: 700;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   14. WARREN — COMMUNITY DEMO
+   ========================================================================== */
+
+.rabbit-warren-view {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 40px 100px;
+}
+
+.rabbit-page-header {
+  margin-bottom: 40px;
+}
+
+.rabbit-page-title {
+  font-family: var(--rabbit-font-serif);
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -1.2px;
+  margin-bottom: 10px;
+}
+
+.rabbit-page-tagline {
+  font-size: 16px;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-warren-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.rabbit-warren-card {
+  background-color: #0c0b12;
+  border: 1px solid var(--rabbit-border);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.25s ease;
+}
+
+.rabbit-warren-card:hover {
+  border-color: var(--rabbit-border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.rabbit-warren-book-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rabbit-lilac);
+  letter-spacing: 0.3px;
+}
+
+.rabbit-warren-quote {
+  font-family: var(--rabbit-font-serif);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--rabbit-text);
+  border-left: 2px solid var(--rabbit-lilac);
+  padding-left: 14px;
+}
+
+.rabbit-warren-reflection {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #D6D1E3;
+}
+
+.rabbit-warren-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: var(--rabbit-subtle);
+}
+
+/* ==========================================================================
+   15. CLUBS — POLISHED DEMONSTRATION
+   ========================================================================== */
+
+.rabbit-clubs-view {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 40px 100px;
+}
+
+.rabbit-clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.rabbit-club-card {
+  background-color: #0c0b12;
+  border: 1px solid var(--rabbit-border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: all 0.25s ease;
+}
+
+.rabbit-club-card:hover {
+  border-color: var(--rabbit-border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.rabbit-club-theme {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rabbit-lilac);
+  font-weight: 700;
+}
+
+.rabbit-club-name {
+  font-family: var(--rabbit-font-serif);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--rabbit-text);
+}
+
+.rabbit-club-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-club-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.rabbit-club-members {
+  font-size: 12px;
+  color: var(--rabbit-subtle);
+}
+
+.rabbit-club-join-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rabbit-lilac);
+  border: 1px solid var(--rabbit-lilac);
+  padding: 6px 16px;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+
+.rabbit-club-join-btn:hover {
+  background-color: var(--rabbit-lilac);
+  color: #0c0b12;
+}
+
+.rabbit-club-join-btn.joined {
+  background-color: rgba(188, 166, 255, 0.15);
+  color: var(--rabbit-lilac);
+}
+
+/* ==========================================================================
+   16. RABBITVERSE — PISCES CONSTELLATION & CELESTIAL CANVAS
+   ========================================================================== */
+
+.rabbit-rabbitverse-view {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #050505;
+}
+
+.rabbit-rabbitverse-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.rabbit-rabbitverse-header {
+  position: absolute;
+  top: 40px;
+  left: 48px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.rabbit-rabbitverse-header h1 {
+  font-family: var(--rabbit-font-serif);
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -1.2px;
+  color: var(--rabbit-text);
+}
+
+.rabbit-rabbitverse-header p {
+  font-size: 14px;
+  color: var(--rabbit-muted);
+  letter-spacing: 0.3px;
+  margin-top: 8px;
+}
+
+/* Constellation Info Card */
+.rabbit-star-info-card {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(14, 13, 20, 0.92);
+  border: 1px solid var(--rabbit-border);
+  border-radius: 14px;
+  padding: 18px 24px;
+  backdrop-filter: blur(12px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 500px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.rabbit-star-info-card.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   17. PROFILE
+   ========================================================================== */
+
+.rabbit-profile-view {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 56px 40px 100px;
+}
+
+.rabbit-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--rabbit-border);
+  margin-bottom: 40px;
+}
+
+.rabbit-profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b172a, #2f2549);
+  border: 2px solid var(--rabbit-lilac);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rabbit-lilac);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.rabbit-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rabbit-profile-name {
+  font-family: var(--rabbit-font-serif);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.rabbit-profile-bio {
+  font-size: 14px;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-profile-section {
+  margin-bottom: 40px;
+}
+
+.rabbit-profile-section-title {
+  font-size: 14px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--rabbit-lilac);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.rabbit-saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.rabbit-saved-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.rabbit-saved-item:hover {
+  transform: translateY(-2px);
+}
+
+.rabbit-saved-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #14121b;
+}
+
+.rabbit-saved-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--rabbit-text);
+}
+
+.rabbit-saved-author {
+  font-size: 12px;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-empty-state {
+  color: var(--rabbit-subtle);
+  font-size: 14px;
+  font-style: italic;
+  padding: 24px 0;
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION
+   ========================================================================== */
+
+#rabbit-toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background-color: #1a1727;
+  color: var(--rabbit-text);
+  border: 1px solid var(--rabbit-border);
+  padding: 10px 22px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#rabbit-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   21. RESPONSIVE MEDIA QUERIES
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .rabbit-book-screen {
+    padding: 48px 32px;
+  }
+  .rabbit-book-composition {
+    gap: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile Bottom Navigation Bar */
+  .rabbit-sidebar {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    height: 64px;
+    border-right: none;
+    border-top: 1px solid var(--rabbit-border);
+    flex-direction: row;
+    padding: 0 16px;
+    background-color: rgba(5, 5, 5, 0.94);
+    backdrop-filter: blur(16px);
+  }
+
+  .rabbit-sidebar-top,
+  .rabbit-sidebar-bottom {
+    flex-direction: row;
+    gap: 0;
+    width: auto;
+  }
+
+  .rabbit-sidebar-logo {
+    display: none;
+  }
+
+  .rabbit-sidebar-nav {
+    flex-direction: row;
+    gap: 4px;
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .rabbit-nav-item {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rabbit-main-workspace {
+    margin-left: 0;
+    width: 100vw;
+    padding-bottom: 74px;
+  }
+
+  /* Stack Feed Vertically on Mobile */
+  .rabbit-book-screen {
+    min-height: auto;
+    padding: 32px 20px 48px;
+  }
+
+  .rabbit-book-composition {
+    flex-direction: column;
+    gap: 28px;
+    align-items: flex-start;
+  }
+
+  .rabbit-book-visual {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .rabbit-book-details {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .rabbit-actions-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rabbit-comment-drawer {
+    width: 100vw;
+    border-left: none;
+  }
+}
+
+@keyframes rabbit-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
