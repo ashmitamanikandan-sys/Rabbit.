@@ -1,21 +1,12 @@
 /**
- * ============================================================================
- * RABBIT — UNIFIED APPLICATION CONTROLLER (rabbit-app.js)
- * Implements the full product recovery specification:
- * - Clean screen routing (welcome -> genres -> app shell)
- * - Shared desktop icon-only sidebar (Home, Genres, Warren, Clubs, Rabbitverse, Profile)
- * - Unlimited genre multi-selection with zero premature redirects
- * - Full-width desktop editorial discovery feed with ambient cover glow
- * - Free, continuous, unrestricted scrolling
- * - Perfectly aligned 4-button interaction bar (Like, Comment, Save, Share)
- * - Integrated Warren, Clubs, Rabbitverse (Pisces), and Profile
- * ============================================================================
+ * RABBIT 2.0 — Final Consolidated Application Controller
+ * Version Consolidation: Version A Foundation + Version B Restorations
  */
 
 (function(window) {
   'use strict';
 
-  // --- SVG Icons Library (Lucide-grade outline icons) ---
+  // --- 01. Icons (Minimal SVG System) ---
   var ICONS = {
     home: '<svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
     genres: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -64,6 +55,10 @@
     likedBooks: new Set(),
     followedBooks: new Set(),
     joinedClubs: new Set(['the-deep-thinkers', 'sci-fi-frontiers']),
+    warrenLikes: new Set(),
+    warrenSaves: new Set(),
+    warrenComments: {},
+    bookInsights: {},
     comments: {},
     activeCommentBookId: null,
     homeScrollY: 0
@@ -84,6 +79,13 @@
       var joined = JSON.parse(localStorage.getItem('rabbit_joined_clubs') || '[]');
       joined.forEach(function(id) { state.joinedClubs.add(id); });
 
+      var wLikes = JSON.parse(localStorage.getItem('rabbit_warren_likes') || '[]');
+      wLikes.forEach(function(id) { state.warrenLikes.add(id); });
+
+      var wSaves = JSON.parse(localStorage.getItem('rabbit_warren_saves') || '[]');
+      wSaves.forEach(function(id) { state.warrenSaves.add(id); });
+
+      state.warrenComments = JSON.parse(localStorage.getItem('rabbit_warren_comments') || '{}');
       state.comments = JSON.parse(localStorage.getItem('rabbit_local_comments') || '{}');
 
       var genres = JSON.parse(localStorage.getItem('rabbit_selected_genres') || '[]');
@@ -122,8 +124,8 @@
         <div class="rabbit-landing-content">
           <div class="rabbit-eyebrow">WELCOME TO RABBIT</div>
           <div class="rabbit-sidebar-logo" style="margin-bottom:28px;">
-            <div class="wordmark" style="font-weight:900;font-size:26px;letter-spacing:-1.4px;display:flex;align-items:baseline;position:relative;">
-              RAB<span class="ear-b" style="position:relative;color:#F7F4FF;">B</span>IT
+            <div class="wordmark" style="font-weight:900;font-size:32px;letter-spacing:-1.4px;display:flex;align-items:baseline;position:relative;">
+              RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT
             </div>
           </div>
           <h1 class="rabbit-hero-title">Go down<br>the <span class="accent">rabbit hole.</span></h1>
@@ -139,12 +141,16 @@
 
   // --- 08. Unlimited Genre Selection ---
   function renderGenreSelectionScreen(isInsideApp) {
-    state.screen = 'genres';
+    var inApp = (typeof isInsideApp === 'boolean') ? isInsideApp : (document.getElementById('rabbit-main-workspace') !== null);
     var app = document.getElementById('app');
     if (!app) return;
 
-    var container = isInsideApp ? document.getElementById('rabbit-main-workspace') : app;
+    var container = inApp ? document.getElementById('rabbit-main-workspace') : app;
     if (!container) return;
+
+    if (!inApp) {
+      state.screen = 'genres';
+    }
 
     var isWild = state.selectedGenres.has('The Wild Burrow') || state.selectedGenres.size === 0;
 
@@ -166,7 +172,7 @@
           <h2 style="font-family:'Newsreader',Georgia,serif;font-size:38px;letter-spacing:-1px;margin-bottom:12px;color:#F7F4FF;">What are you curious about?</h2>
           <p style="font-size:15px;color:#9E96B0;max-width:500px;">Select one, four, ten, or explore across the entire library with The Wild Burrow.</p>
           
-          <div class="rabbit-chips-grid">
+          <div class="rabbit-chips-grid" id="rabbit-chips-grid">
             ${chipsHtml}
           </div>
 
@@ -178,7 +184,7 @@
     `;
   }
 
-  // Toggle Genre state without premature redirect
+  // Toggle Genre state without screen re-creation or layout flicker
   function toggleGenre(genre) {
     if (genre === 'The Wild Burrow') {
       state.selectedGenres.clear();
@@ -200,8 +206,21 @@
 
     persist('rabbit_selected_genres', Array.from(state.selectedGenres));
 
-    // Re-render chips in place
-    renderGenreSelectionScreen(state.screen === 'app' || state.activeTab === 'genres');
+    // Update active class directly in DOM to eliminate flash
+    updateGenreChipsDom();
+  }
+
+  function updateGenreChipsDom() {
+    var isWild = state.selectedGenres.has('The Wild Burrow') || state.selectedGenres.size === 0;
+    var chips = document.querySelectorAll('.rabbit-chip');
+    chips.forEach(function(chip) {
+      if (chip.classList.contains('wild-burrow')) {
+        chip.classList.toggle('active', isWild);
+      } else {
+        var gName = chip.textContent.trim();
+        chip.classList.toggle('active', !isWild && state.selectedGenres.has(gName));
+      }
+    });
   }
 
   // --- 05 & 06. Mount Shared Application Shell ---
@@ -216,8 +235,8 @@
         <aside class="rabbit-sidebar" id="rabbit-sidebar">
           <div class="rabbit-sidebar-top">
             <div class="rabbit-sidebar-logo" onclick="window.rabbitApp.switchTab('home')" aria-label="RABBIT Home">
-              <div class="wordmark" style="font-weight:900;font-size:20px;letter-spacing:-1.2px;color:#F7F4FF;">
-                R<span class="ear-b" style="position:relative;color:#F7F4FF;">B</span>
+              <div class="wordmark compact" style="font-weight:900;font-size:22px;letter-spacing:-1px;color:#F7F4FF;">
+                <span class="ear-b">B</span><span class="ear-b second">B</span>
               </div>
             </div>
 
@@ -385,6 +404,49 @@
     state.renderedCount = end;
   }
 
+  // Helper: resolve authentic high-resolution book cover
+  function resolveCoverUrl(book) {
+    if (!book) return '';
+    // Check if extracted base64 cover exists for instant local loading
+    if (window.RABBIT_EMBEDDED_COVERS) {
+      if (window.RABBIT_EMBEDDED_COVERS[book.id]) return window.RABBIT_EMBEDDED_COVERS[book.id].cover;
+      var shortId = book.id.split('-')[0];
+      if (window.RABBIT_EMBEDDED_COVERS[shortId]) return window.RABBIT_EMBEDDED_COVERS[shortId].cover;
+    }
+    var url = book.cover_url || book.cover || '';
+    if (!url) return '';
+    // Upgrade Open Library covers to large high-resolution (-L.jpg)
+    if (url.indexOf('covers.openlibrary.org') !== -1 && url.endsWith('-M.jpg')) {
+      return url.substring(0, url.length - 6) + '-L.jpg';
+    }
+    return url;
+  }
+
+  // Helper: editorial preview (~10-15 readable lines, preserving cohesive thoughts)
+  function getInsightPreview(text) {
+    if (!text) return { preview: '', isTrimmed: false, full: '' };
+    var paragraphs = text.split('\n\n').filter(Boolean);
+    if (paragraphs.length <= 1) {
+      var lines = text.split('\n').filter(Boolean);
+      if (lines.length > 5) {
+        return {
+          preview: lines.slice(0, 5).join('\n\n'),
+          isTrimmed: true,
+          full: text
+        };
+      }
+      return { preview: text, isTrimmed: false, full: text };
+    }
+    if (paragraphs.length > 3) {
+      return {
+        preview: paragraphs.slice(0, 3).join('\n\n'),
+        isTrimmed: true,
+        full: text
+      };
+    }
+    return { preview: text, isTrimmed: false, full: text };
+  }
+
   function createBookScreenElement(book, index) {
     var el = document.createElement('article');
     el.className = 'rabbit-book-screen';
@@ -403,9 +465,19 @@
     var isSaved = state.savedBooks.has(book.id);
     var isFollowing = state.followedBooks.has(book.id);
 
-    // Fallback cover if needed
-    var coverMarkup = book.cover_url ? `
-      <img src="${book.cover_url}" alt="${book.title} cover" loading="${index === 0 ? 'eager' : 'lazy'}" onerror="this.onerror=null; this.parentElement.innerHTML=\`${renderTypographicCoverMarkup(book)}\`;">
+    // Editorial preview (~10-15 readable lines, preserving cohesive thoughts)
+    var insightObj = getInsightPreview(chapter.spark);
+    state.bookInsights[book.id] = {
+      preview: insightObj.preview,
+      full: chapter.spark,
+      isTrimmed: insightObj.isTrimmed,
+      expanded: false
+    };
+
+    // High-resolution authentic book cover with graceful fallback
+    var resolvedCover = resolveCoverUrl(book);
+    var coverMarkup = resolvedCover ? `
+      <img src="${resolvedCover}" alt="${book.title} cover" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" onerror="if(this.src.endsWith('-L.jpg')){ this.src=this.src.replace('-L.jpg', '-M.jpg'); } else { this.onerror=null; this.parentElement.innerHTML=\`${renderTypographicCoverMarkup(book)}\`; }">
     ` : renderTypographicCoverMarkup(book);
 
     el.innerHTML = `
@@ -435,13 +507,15 @@
             "${chapter.hook}"
           </div>
 
-          <div class="rabbit-insight-text">
-            ${chapter.spark}
+          <div class="rabbit-insight-text" id="insight-text-${book.id}">
+            ${insightObj.preview}
           </div>
 
-          <button type="button" class="rabbit-readmore-trigger" onclick="window.rabbitApp.openReadMore('${book.id}')">
+          ${insightObj.isTrimmed ? `
+          <button type="button" class="rabbit-readmore-trigger" id="readmore-btn-${book.id}" onclick="window.rabbitApp.toggleInsightExpand('${book.id}')">
             Read chapter notes →
           </button>
+          ` : ''}
 
           <!-- 12. Shared Interaction Bar (Like · Comment · Save · Share) -->
           <div class="rabbit-actions-bar">
@@ -472,31 +546,32 @@
   function renderTypographicCoverMarkup(book) {
     return `
       <div class="rabbit-typographic-cover">
-        <span class="rabbit-typographic-genre">${book.genre}</span>
-        <h3 class="rabbit-typographic-title">${book.title}</h3>
-        <span class="rabbit-typographic-author">${book.author}</span>
+        <div class="rabbit-typo-genre">${book.genre || 'RABBIT'}</div>
+        <div class="rabbit-typo-title">${book.title}</div>
+        <div class="rabbit-typo-author">${book.author}</div>
       </div>
     `;
   }
 
   function setupInfiniteScroll() {
-    window.removeEventListener('scroll', handleScroll);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', function() {
+      if (state.activeTab !== 'home') return;
+      var scrollY = window.scrollY || window.pageYOffset;
+      var totalH = document.documentElement.scrollHeight;
+      var winH = window.innerHeight;
+
+      if (scrollY + winH >= totalH - 600) {
+        if (state.renderedCount < state.feedBooks.length) {
+          appendFeedBatch(4);
+        }
+      }
+    }, { passive: true });
   }
 
-  function handleScroll() {
-    if (state.activeTab !== 'home') return;
-    var scrollPos = window.innerHeight + window.scrollY;
-    var threshold = document.documentElement.offsetHeight - 800;
-
-    if (scrollPos >= threshold && state.renderedCount < state.feedBooks.length) {
-      appendFeedBatch(4);
-    }
-  }
-
-  // --- Interaction Handlers ---
+  // --- 12. Interaction Handlers ---
   function toggleLike(bookId, btn) {
-    if (state.likedBooks.has(bookId)) {
+    var isLiked = state.likedBooks.has(bookId);
+    if (isLiked) {
       state.likedBooks.delete(bookId);
       if (btn) {
         btn.classList.remove('liked');
@@ -508,103 +583,93 @@
         btn.classList.add('liked');
         btn.querySelector('span').textContent = 'Liked';
       }
+      showToast('Liked chapter');
     }
     persist('rabbit_liked_books', Array.from(state.likedBooks));
   }
 
   function toggleSave(bookId, btn) {
-    if (state.savedBooks.has(bookId)) {
+    var isSaved = state.savedBooks.has(bookId);
+    if (isSaved) {
       state.savedBooks.delete(bookId);
       if (btn) {
         btn.classList.remove('saved');
         btn.querySelector('span').textContent = 'Save';
       }
-      showToast('Removed from Saved Library');
+      showToast('Removed from Library');
     } else {
       state.savedBooks.add(bookId);
       if (btn) {
         btn.classList.add('saved');
         btn.querySelector('span').textContent = 'Saved';
       }
-      showToast('Saved to your Library');
+      showToast('Saved to Library');
     }
     persist('rabbit_saved_books', Array.from(state.savedBooks));
   }
 
   function toggleFollow(bookId) {
-    var btn = document.querySelector(`#book-${bookId} .rabbit-follow-btn`);
-    if (state.followedBooks.has(bookId)) {
+    var isFollowing = state.followedBooks.has(bookId);
+    if (isFollowing) {
       state.followedBooks.delete(bookId);
-      if (btn) {
-        btn.classList.remove('following');
-        btn.textContent = '+ Follow';
-      }
       showToast('Unfollowed book');
     } else {
       state.followedBooks.add(bookId);
-      if (btn) {
-        btn.classList.add('following');
-        btn.textContent = '✓ Following';
-      }
-      showToast('Following book for chapter updates');
+      showToast('Following book updates');
     }
     persist('rabbit_followed_books', Array.from(state.followedBooks));
+
+    document.querySelectorAll('.rabbit-follow-btn').forEach(function(b) {
+      var screen = b.closest('.rabbit-book-screen');
+      if (screen && screen.id === 'book-' + bookId) {
+        b.classList.toggle('following', !isFollowing);
+        b.textContent = !isFollowing ? '✓ Following' : '+ Follow';
+      }
+    });
   }
 
-  function shareBook(bookId, bookTitle) {
-    var shareUrl = window.location.origin + window.location.pathname + '#book-' + bookId;
-    if (navigator.share) {
-      navigator.share({
-        title: bookTitle + ' — RABBIT',
-        text: 'Read this insight from ' + bookTitle + ' on RABBIT.',
-        url: shareUrl
-      }).catch(function() {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl).then(function() {
-        showToast('Link copied to clipboard');
-      }).catch(function() {
-        showToast('Shared: ' + bookTitle);
-      });
-    } else {
-      showToast('Shared: ' + bookTitle);
+  function shareBook(bookId, title) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.origin + window.location.pathname + '#book-' + bookId);
     }
+    showToast('Link copied to clipboard');
   }
 
-  // --- 13. Comments Drawer ---
-  function openComments(bookId, bookTitle) {
+  function openComments(bookId, title) {
     state.activeCommentBookId = bookId;
+    var drawer = document.getElementById('rabbit-comment-drawer');
+    var backdrop = document.getElementById('rabbit-comment-backdrop');
     var titleEl = document.getElementById('rabbit-comment-title');
-    if (titleEl) titleEl.textContent = 'Reflections · ' + bookTitle;
+    if (!drawer || !backdrop) return;
 
+    if (titleEl) titleEl.textContent = 'Reflections on ' + title;
     renderCommentList(bookId);
 
-    var backdrop = document.getElementById('rabbit-comment-backdrop');
-    var drawer = document.getElementById('rabbit-comment-drawer');
-    if (backdrop) backdrop.classList.add('open');
-    if (drawer) drawer.classList.add('open');
+    backdrop.classList.add('open');
+    drawer.classList.add('open');
   }
 
   function closeComments() {
     state.activeCommentBookId = null;
-    var backdrop = document.getElementById('rabbit-comment-backdrop');
     var drawer = document.getElementById('rabbit-comment-drawer');
-    if (backdrop) backdrop.classList.remove('open');
+    var backdrop = document.getElementById('rabbit-comment-backdrop');
     if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
   }
 
   function renderCommentList(bookId) {
-    var listEl = document.getElementById('rabbit-comment-list');
-    if (!listEl) return;
+    var list = document.getElementById('rabbit-comment-list');
+    if (!list) return;
 
     var comments = state.comments[bookId] || [
-      { author: 'Elena R.', time: '2h ago', body: 'This completely reframed how I approach my daily morning habits.' },
-      { author: 'Marcus Vance', time: '5h ago', body: 'The distinction between wanting results and designing systems is pure signal.' }
+      { author: 'Marcus Chen', time: '4h ago', body: 'The distinction between systems and goals altered how I structure my day entirely.' },
+      { author: 'Sarah Jenkins', time: '1d ago', body: 'This chapter alone saved me months of unproductive friction.' }
     ];
 
-    listEl.innerHTML = comments.map(function(c) {
+    list.innerHTML = comments.map(function(c) {
       return `
         <div class="rabbit-comment-item">
-          <div class="rabbit-comment-meta">
+          <div class="rabbit-comment-author-row">
             <span class="rabbit-comment-author">${c.author}</span>
             <span class="rabbit-comment-time">${c.time}</span>
           </div>
@@ -639,55 +704,259 @@
     showToast('Reflection posted');
   }
 
-  // --- 14. Warren View ---
+  // --- 14. Warren Social Community View ---
+  var WARREN_POSTS = [
+    {
+      id: 'warren-1',
+      author: 'Maya S.',
+      handle: '@caffeinatedpages',
+      avatarBg: 'linear-gradient(135deg, #FF6B6B, #FFE66D)',
+      avatarInitial: 'M',
+      time: '2h ago',
+      book: 'Emotional Intelligence 2.0',
+      chapter: 'Ch. 3 · Self-Management',
+      photo: 'assets/warren/coffee_book.jpg',
+      caption: 'read a chapter about emotional intelligence over coffee this morning and realized i react to minor inconveniences like they\'re personal vendettas from the universe. working on pausing before spiraling ☕️📖',
+      likes: 284,
+      comments: [
+        { handle: '@chapterafterdark', text: 'the pause between stimulus and response is where sanity lives' },
+        { handle: '@softcover', text: 'need this tattooed on the inside of my eyelids' }
+      ]
+    },
+    {
+      id: 'warren-2',
+      author: 'Julian K.',
+      handle: '@plotwist',
+      avatarBg: 'linear-gradient(135deg, #4E65FF, #92EFFD)',
+      avatarInitial: 'J',
+      time: '4h ago',
+      book: 'Dune · Frank Herbert',
+      chapter: 'Part 1 · The Litany',
+      photo: 'assets/warren/bedside_reading.jpg',
+      caption: 'told myself one more chapter at 11 pm. it\'s 3 am and i am physically incapable of putting this down. frank herbert was possessed when he wrote this chapter',
+      likes: 512,
+      comments: [
+        { handle: '@inkandchaos', text: 'the classic 11pm lie we all tell ourselves' },
+        { handle: '@bookmarked', text: 'welcome to the sleeper has awakened club' }
+      ]
+    },
+    {
+      id: 'warren-3',
+      author: 'Rhea T.',
+      handle: '@somewhereinfiction',
+      avatarBg: 'linear-gradient(135deg, #F9D423, #FF4E50)',
+      avatarInitial: 'R',
+      time: '7h ago',
+      book: 'The Psychology of Money',
+      chapter: 'Ch. 7 · Freedom',
+      photo: 'assets/warren/rainy_train.jpg',
+      caption: 'started reading on the train instead of checking my phone. accidentally missed my stop because morgan housel\'s chapter on \'freedom\' felt like a wake up call. 10/10 would miss my stop again 🌧️🚆',
+      likes: 396,
+      comments: [
+        { handle: '@unreadmessages', text: 'missing a stop because of a book is the highest compliment an author can receive' },
+        { handle: '@paperandcoffee', text: 'that chapter changed how i think about my entire savings account' }
+      ]
+    },
+    {
+      id: 'warren-4',
+      author: 'Leo V.',
+      handle: '@marginnotes',
+      avatarBg: 'linear-gradient(135deg, #A8EDEA, #FED6E3)',
+      avatarInitial: 'L',
+      time: '9h ago',
+      book: 'Meditations · Marcus Aurelius',
+      chapter: 'Book 4',
+      photo: null,
+      caption: 'sometimes a book doesn\'t teach you anything new. it just puts into words something you\'ve been feeling for years in a way that makes you feel suddenly less alone in your own head.',
+      likes: 847,
+      comments: [
+        { handle: '@softcover', text: 'articulating the unsaid is the whole reason we read' },
+        { handle: '@chapterafterdark', text: 'this hits so hard today' }
+      ]
+    },
+    {
+      id: 'warren-5',
+      author: 'Chloe M.',
+      handle: '@literaryghost',
+      avatarBg: 'linear-gradient(135deg, #C471ED, #F64F59)',
+      avatarInitial: 'C',
+      time: '12h ago',
+      book: 'The 48 Laws of Power',
+      chapter: 'Law 4 · Say Less',
+      photo: 'assets/warren/desk_notes.jpg',
+      caption: 'currently accepting book recommendations that will either change my life or emotionally inconvenience me for the next two weeks. current status: analyzing human psychology at 2am 📝🕯️',
+      likes: 319,
+      comments: [
+        { handle: '@plotwist', text: 'if you want emotional damage, start Crime and Punishment tomorrow' },
+        { handle: '@caffeinatedpages', text: 'The Courage to Be Disliked will rewire your brain entirely' }
+      ]
+    }
+  ];
+
+  function toggleWarrenLike(postId) {
+    var isLiked = state.warrenLikes.has(postId);
+    if (isLiked) {
+      state.warrenLikes.delete(postId);
+    } else {
+      state.warrenLikes.add(postId);
+      showToast('✦ Liked post');
+    }
+    persist('rabbit_warren_likes', Array.from(state.warrenLikes));
+    
+    var btn = document.getElementById('warren-like-btn-' + postId);
+    var countEl = document.getElementById('warren-like-count-' + postId);
+    var post = WARREN_POSTS.find(function(p) { return p.id === postId; });
+    if (btn && countEl && post) {
+      var baseLikes = post.likes;
+      var currentCount = state.warrenLikes.has(postId) ? baseLikes + 1 : baseLikes;
+      countEl.textContent = currentCount;
+      if (state.warrenLikes.has(postId)) {
+        btn.classList.add('liked');
+      } else {
+        btn.classList.remove('liked');
+      }
+    }
+  }
+
+  function toggleWarrenSave(postId) {
+    var isSaved = state.warrenSaves.has(postId);
+    if (isSaved) {
+      state.warrenSaves.delete(postId);
+      showToast('Removed from Warren saves');
+    } else {
+      state.warrenSaves.add(postId);
+      showToast('✦ Saved to your Warren collection');
+    }
+    persist('rabbit_warren_saves', Array.from(state.warrenSaves));
+
+    var btn = document.getElementById('warren-save-btn-' + postId);
+    if (btn) {
+      if (state.warrenSaves.has(postId)) {
+        btn.classList.add('saved');
+      } else {
+        btn.classList.remove('saved');
+      }
+    }
+  }
+
+  function shareWarrenPost(postId) {
+    try {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.origin + window.location.pathname + '#warren=' + postId);
+      }
+    } catch(e) {}
+    showToast('✦ Post link copied to clipboard');
+  }
+
+  function submitWarrenComment(postId, evt) {
+    if (evt && evt.preventDefault) evt.preventDefault();
+    var input = document.getElementById('warren-input-' + postId);
+    if (!input || !input.value.trim()) return;
+
+    var text = input.value.trim();
+    if (!state.warrenComments[postId]) {
+      state.warrenComments[postId] = [];
+    }
+    state.warrenComments[postId].push({
+      handle: '@you',
+      text: text
+    });
+    persist('rabbit_warren_comments', state.warrenComments);
+
+    var container = document.getElementById('warren-comments-box-' + postId);
+    if (container) {
+      var row = document.createElement('div');
+      row.className = 'rabbit-warren-comment-row';
+      row.innerHTML = `<span class="rabbit-warren-comment-author">@you</span><span>${text}</span>`;
+      container.appendChild(row);
+    }
+    input.value = '';
+    showToast('✦ Thought shared with The Warren');
+  }
+
   function renderWarrenView(container) {
+    var postsHtml = WARREN_POSTS.map(function(p) {
+      var isLiked = state.warrenLikes.has(p.id);
+      var isSaved = state.warrenSaves.has(p.id);
+      var likesCount = isLiked ? p.likes + 1 : p.likes;
+      var allComments = (p.comments || []).concat(state.warrenComments[p.id] || []);
+
+      return `
+        <article class="rabbit-warren-social-post" id="${p.id}">
+          <div class="rabbit-warren-post-header">
+            <div class="rabbit-warren-author-info">
+              <div class="rabbit-warren-avatar" style="background: ${p.avatarBg};">${p.avatarInitial}</div>
+              <div class="rabbit-warren-author-text">
+                <div class="rabbit-warren-name-row">
+                  <span class="rabbit-warren-name">${p.author}</span>
+                  <span class="rabbit-warren-handle">${p.handle}</span>
+                </div>
+                <span class="rabbit-warren-time">${p.time}</span>
+              </div>
+            </div>
+            <span class="rabbit-warren-book-pill">${p.book}</span>
+          </div>
+
+          ${p.photo ? `
+            <img class="rabbit-warren-post-photo" src="${p.photo}" alt="Reading reflection by ${p.handle}" loading="lazy">
+          ` : `
+            <div class="rabbit-warren-text-quote">
+              "${p.caption}"
+            </div>
+          `}
+
+          ${p.photo ? `
+            <p class="rabbit-warren-caption">${p.caption}</p>
+          ` : ''}
+
+          <div class="rabbit-warren-actions">
+            <button type="button" class="rabbit-warren-action-btn ${isLiked ? 'liked' : ''}" id="warren-like-btn-${p.id}" onclick="window.rabbitApp.toggleWarrenLike('${p.id}')">
+              ${ICONS.heart}
+              <span id="warren-like-count-${p.id}">${likesCount}</span>
+            </button>
+            <button type="button" class="rabbit-warren-action-btn" onclick="document.getElementById('warren-input-${p.id}')?.focus()">
+              ${ICONS.message}
+              <span>${allComments.length}</span>
+            </button>
+            <button type="button" class="rabbit-warren-action-btn ${isSaved ? 'saved' : ''}" id="warren-save-btn-${p.id}" onclick="window.rabbitApp.toggleWarrenSave('${p.id}')">
+              ${ICONS.bookmark}
+              <span>Save</span>
+            </button>
+            <button type="button" class="rabbit-warren-action-btn" onclick="window.rabbitApp.shareWarrenPost('${p.id}')">
+              ${ICONS.share}
+              <span>Share</span>
+            </button>
+          </div>
+
+          <div class="rabbit-warren-comments-preview" id="warren-comments-box-${p.id}">
+            ${allComments.map(function(c) {
+              return `
+                <div class="rabbit-warren-comment-row">
+                  <span class="rabbit-warren-comment-author">${c.handle}</span>
+                  <span>${c.text}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <form class="rabbit-warren-quick-comment" onsubmit="window.rabbitApp.submitWarrenComment('${p.id}', event)">
+            <input type="text" class="rabbit-warren-comment-input" id="warren-input-${p.id}" placeholder="Add a reader note..." autocomplete="off">
+            <button type="submit" class="rabbit-warren-comment-btn">Reply</button>
+          </form>
+        </article>
+      `;
+    }).join('');
+
     container.innerHTML = `
       <div class="rabbit-warren-view">
         <header class="rabbit-page-header">
+          <span class="rabbit-warren-demo-badge">✦ Reader Community Demo</span>
           <h1 class="rabbit-page-title">The Warren</h1>
-          <p class="rabbit-page-tagline">Original reader notes and reflections attached to living pages.</p>
+          <p class="rabbit-page-tagline">Real readers, late nights, unfinished thoughts. The underground book club.</p>
         </header>
 
-        <div class="rabbit-warren-grid">
-          <article class="rabbit-warren-card">
-            <span class="rabbit-warren-book-tag">MEDITATIONS · CH. 4</span>
-            <blockquote class="rabbit-warren-quote">"The soul becomes dyed with the color of its thoughts."</blockquote>
-            <p class="rabbit-warren-reflection">Marcus Aurelius wrote this in a tent in the frozen Danubian winter while leading an empire. When anxiety strikes, I remember that my perspective is the only thing within my jurisdiction.</p>
-            <div class="rabbit-warren-footer">
-              <span>✦ 42 readers agreed</span>
-              <button onclick="window.rabbitApp.showToast('✦ Reflection amplified')">✦ Reflect</button>
-            </div>
-          </article>
-
-          <article class="rabbit-warren-card">
-            <span class="rabbit-warren-book-tag">ATOMIC HABITS · CH. 1</span>
-            <blockquote class="rabbit-warren-quote">"You do not rise to the level of your goals. You fall to the level of your systems."</blockquote>
-            <p class="rabbit-warren-reflection">Stop obsessing over January 1st goals. Build an environment where skipping the workout takes more mental effort than showing up.</p>
-            <div class="rabbit-warren-footer">
-              <span>✦ 88 readers agreed</span>
-              <button onclick="window.rabbitApp.showToast('✦ Reflection amplified')">✦ Reflect</button>
-            </div>
-          </article>
-
-          <article class="rabbit-warren-card">
-            <span class="rabbit-warren-book-tag">DUNE · PART 1</span>
-            <blockquote class="rabbit-warren-quote">"Fear is the mind-killer. Fear is the little-death that brings total obliteration."</blockquote>
-            <p class="rabbit-warren-reflection">The Litany Against Fear isn't fantasy poetry; it's somatic grounding. Notice the fear, let it wash through you, then look at the empty path left behind.</p>
-            <div class="rabbit-warren-footer">
-              <span>✦ 124 readers agreed</span>
-              <button onclick="window.rabbitApp.showToast('✦ Reflection amplified')">✦ Reflect</button>
-            </div>
-          </article>
-
-          <article class="rabbit-warren-card">
-            <span class="rabbit-warren-book-tag">DEEP WORK · CH. 2</span>
-            <blockquote class="rabbit-warren-quote">"If you don't produce, you won't thrive—no matter how skilled or talented you are."</blockquote>
-            <p class="rabbit-warren-reflection">Eliminated smartphone notifications for 14 straight mornings. Finished my research chapter draft in three days instead of three weeks.</p>
-            <div class="rabbit-warren-footer">
-              <span>✦ 61 readers agreed</span>
-              <button onclick="window.rabbitApp.showToast('✦ Reflection amplified')">✦ Reflect</button>
-            </div>
-          </article>
+        <div class="rabbit-warren-social-feed">
+          ${postsHtml}
         </div>
       </div>
     `;
@@ -710,19 +979,19 @@
         </header>
 
         <div class="rabbit-clubs-grid">
-          ${clubs.map(function(c) {
-            var isJoined = state.joinedClubs.has(c.id);
+          ${clubs.map(function(club) {
+            var isMember = state.joinedClubs.has(club.id);
             return `
-              <div class="rabbit-club-card">
-                <span class="rabbit-club-theme">${c.theme}</span>
-                <h3 class="rabbit-club-name">${c.name}</h3>
-                <p class="rabbit-club-desc">${c.desc}</p>
+              <div class="rabbit-club-card" id="club-${club.id}">
                 <div class="rabbit-club-meta">
-                  <span class="rabbit-club-members">${c.members + (isJoined ? 1 : 0)} curious readers</span>
-                  <button type="button" class="rabbit-club-join-btn ${isJoined ? 'joined' : ''}" onclick="window.rabbitApp.toggleClub('${c.id}', this)">
-                    ${isJoined ? '✓ Joined' : '+ Join Club'}
-                  </button>
+                  <span class="rabbit-club-theme">${club.theme}</span>
+                  <span class="rabbit-club-count">${club.members + (isMember ? 1 : 0)} readers</span>
                 </div>
+                <h3 class="rabbit-club-name">${club.name}</h3>
+                <p class="rabbit-club-desc">${club.desc}</p>
+                <button type="button" class="rabbit-club-btn ${isMember ? 'joined' : ''}" onclick="window.rabbitApp.toggleClub('${club.id}', this)">
+                  ${isMember ? '✓ Joined' : 'Join Club'}
+                </button>
               </div>
             `;
           }).join('')}
@@ -732,123 +1001,118 @@
   }
 
   function toggleClub(clubId, btn) {
-    if (state.joinedClubs.has(clubId)) {
+    var isMember = state.joinedClubs.has(clubId);
+    if (isMember) {
       state.joinedClubs.delete(clubId);
       if (btn) {
         btn.classList.remove('joined');
-        btn.textContent = '+ Join Club';
+        btn.textContent = 'Join Club';
       }
-      showToast('Left reading club');
+      showToast('Left club');
     } else {
       state.joinedClubs.add(clubId);
       if (btn) {
         btn.classList.add('joined');
         btn.textContent = '✓ Joined';
       }
-      showToast('Joined reading club');
+      showToast('Joined club');
     }
     persist('rabbit_joined_clubs', Array.from(state.joinedClubs));
   }
 
-  // --- 16. Rabbitverse View (Pisces Constellation) ---
+  // --- 16. Rabbitverse View (Pisces Knot Star Constellation) ---
   function renderRabbitverseView(container) {
     container.innerHTML = `
       <div class="rabbit-rabbitverse-view">
-        <header class="rabbit-rabbitverse-header">
-          <h1>Rabbitverse</h1>
-          <p>every chapter leaves a little light.</p>
+        <header class="rabbit-page-header" style="position:relative;z-index:10;">
+          <h1 class="rabbit-page-title">Rabbitverse</h1>
+          <p class="rabbit-page-tagline">Your reading universe charted in the celestial Pisces constellation.</p>
         </header>
 
-        <canvas class="rabbit-rabbitverse-canvas" id="rabbitverse-canvas"></canvas>
-        <div class="rabbit-star-info-card" id="rabbit-star-info-card"></div>
+        <div class="rabbit-canvas-wrapper" id="rabbitverse-canvas-container">
+          <canvas id="rabbit-starfield-canvas"></canvas>
+          <div class="rabbit-star-info-card" id="rabbit-star-info-card"></div>
+        </div>
       </div>
     `;
 
-    var canvas = document.getElementById('rabbitverse-canvas');
-    if (canvas && window.Rabbitverse) {
-      window.Rabbitverse.init(canvas);
-      window.Rabbitverse.start();
+    if (window.Rabbitverse && typeof window.Rabbitverse.init === 'function') {
+      setTimeout(function() {
+        window.Rabbitverse.init('rabbitverse-canvas-container');
+      }, 50);
     }
   }
 
   // --- 17. Profile View ---
   function renderProfileView(container) {
+    var savedList = Array.from(state.savedBooks);
+    var followedList = Array.from(state.followedBooks);
+
     var rawCatalog = window.RABBIT_CATALOG || [];
     var catalogMap = {};
     rawCatalog.forEach(function(b) { catalogMap[b.id] = b; });
 
-    var savedList = Array.from(state.savedBooks).map(function(id) {
-      return catalogMap[id] || { id: id, title: id.replace(/-/g, ' '), author: 'Author', cover_url: '' };
-    });
-
-    var followedList = Array.from(state.followedBooks).map(function(id) {
-      return catalogMap[id] || { id: id, title: id.replace(/-/g, ' '), author: 'Author', cover_url: '' };
-    });
-
     container.innerHTML = `
       <div class="rabbit-profile-view">
-        <header class="rabbit-profile-header">
-          <div class="rabbit-profile-avatar">CR</div>
-          <div class="rabbit-profile-info">
-            <h1 class="rabbit-profile-name">Curious Reader</h1>
-            <p class="rabbit-profile-bio">Reader · Seeker of rabbit holes · Discovering ideas chapter by chapter</p>
-          </div>
+        <header class="rabbit-page-header">
+          <h1 class="rabbit-page-title">Reader Sanctuary</h1>
+          <p class="rabbit-page-tagline">Your saved reflections, followed journeys, and personal reading telemetry.</p>
         </header>
 
-        <section class="rabbit-profile-section">
-          <h2 class="rabbit-profile-section-title">Saved Library (${savedList.length})</h2>
-          ${savedList.length > 0 ? `
-            <div class="rabbit-saved-grid">
-              ${savedList.map(function(b) {
-                return `
-                  <div class="rabbit-saved-item" onclick="window.rabbitApp.jumpToBook('${b.title.replace(/'/g, "\\'")}')">
-                    <img class="rabbit-saved-cover" src="${b.cover_url || ''}" alt="${b.title}" onerror="this.style.display='none'">
-                    <span class="rabbit-saved-title">${b.title}</span>
-                    <span class="rabbit-saved-author">${b.author}</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <p class="rabbit-empty-state">No saved books yet. Tap Bookmark on any chapter in the feed to save it here.</p>
-          `}
-        </section>
+        <div class="rabbit-profile-stats">
+          <div class="rabbit-stat-card">
+            <span class="rabbit-stat-value">${savedList.length}</span>
+            <span class="rabbit-stat-label">Saved in Library</span>
+          </div>
+          <div class="rabbit-stat-card">
+            <span class="rabbit-stat-value">${state.likedBooks.size}</span>
+            <span class="rabbit-stat-label">Liked Chapters</span>
+          </div>
+          <div class="rabbit-stat-card">
+            <span class="rabbit-stat-value">${followedList.length}</span>
+            <span class="rabbit-stat-label">Followed Authors</span>
+          </div>
+          <div class="rabbit-stat-card">
+            <span class="rabbit-stat-value">${state.joinedClubs.size}</span>
+            <span class="rabbit-stat-label">Active Clubs</span>
+          </div>
+        </div>
 
         <section class="rabbit-profile-section">
-          <h2 class="rabbit-profile-section-title">Following (${followedList.length})</h2>
-          ${followedList.length > 0 ? `
-            <div class="rabbit-saved-grid">
-              ${followedList.map(function(b) {
-                return `
-                  <div class="rabbit-saved-item" onclick="window.rabbitApp.jumpToBook('${b.title.replace(/'/g, "\\'")}')">
-                    <img class="rabbit-saved-cover" src="${b.cover_url || ''}" alt="${b.title}" onerror="this.style.display='none'">
-                    <span class="rabbit-saved-title">${b.title}</span>
-                    <span class="rabbit-saved-author">${b.author}</span>
+          <h3 class="rabbit-section-heading">Saved Library (${savedList.length})</h3>
+          <div class="rabbit-saved-grid">
+            ${savedList.length === 0 ? '<p style="color:var(--rabbit-muted);">No books saved yet. Tap the bookmark on any chapter in the feed to save it.</p>' : ''}
+            ${savedList.map(function(id) {
+              var book = catalogMap[id] || { id: id, title: id.replace(/-/g, ' '), author: 'Unknown Author', genre: 'Philosophy' };
+              var coverUrl = resolveCoverUrl(book);
+              return `
+                <div class="rabbit-saved-card" onclick="window.rabbitApp.jumpToBook('${book.id}')">
+                  <div class="rabbit-saved-cover">
+                    ${coverUrl ? `<img src="${coverUrl}" alt="${book.title}" loading="lazy">` : renderTypographicCoverMarkup(book)}
                   </div>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <p class="rabbit-empty-state">No followed books yet. Follow books to track future chapter releases.</p>
-          `}
+                  <div class="rabbit-saved-info">
+                    <span class="rabbit-saved-genre">${book.genre}</span>
+                    <h4 class="rabbit-saved-title">${book.title}</h4>
+                    <span class="rabbit-saved-author">${book.author}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </section>
       </div>
     `;
   }
 
-  function jumpToBook(title) {
-    switchTab('home');
+  function jumpToBook(bookId) {
+    state.activeTab = 'home';
+    mountAppShell();
     setTimeout(function() {
-      var match = state.feedBooks.find(function(b) {
-        return b.title.toLowerCase() === title.toLowerCase();
-      });
-      if (match) {
-        var el = document.getElementById('book-' + match.id);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
+      var target = document.getElementById('book-' + bookId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    }, 100);
+    }, 120);
   }
 
   function showToast(msg) {
@@ -885,23 +1149,22 @@
     toggleGenre: toggleGenre,
 
     confirmGenresAndEnter: function() {
-      // 09. True readiness loader
+      state.screen = 'app';
+      state.activeTab = 'home';
+      prepareFeedCatalog();
+
+      // True readiness loader with cover preload
       if (window.RabbitLoader) {
         window.RabbitLoader.show();
-
-        prepareFeedCatalog();
-
-        // Preload first book cover to guarantee zero flash
         var firstBook = state.feedBooks[0];
-        var preloadPromise = firstBook && firstBook.cover_url ? 
-          window.RabbitLoader.preloadCover(firstBook.cover_url) : Promise.resolve();
+        var coverUrl = firstBook ? resolveCoverUrl(firstBook) : null;
+        var preloadPromise = coverUrl ? window.RabbitLoader.preloadCover(coverUrl) : Promise.resolve();
 
         preloadPromise.then(function() {
           mountAppShell();
           window.RabbitLoader.ready();
         });
       } else {
-        prepareFeedCatalog();
         mountAppShell();
       }
     },
@@ -917,9 +1180,28 @@
     toggleClub: toggleClub,
     jumpToBook: jumpToBook,
     showToast: showToast,
+    toggleWarrenLike: toggleWarrenLike,
+    toggleWarrenSave: toggleWarrenSave,
+    shareWarrenPost: shareWarrenPost,
+    submitWarrenComment: submitWarrenComment,
+    toggleInsightExpand: function(bookId) {
+      var info = state.bookInsights && state.bookInsights[bookId];
+      if (!info) return;
+      var el = document.getElementById('insight-text-' + bookId);
+      var btn = document.getElementById('readmore-btn-' + bookId);
+      if (!el) return;
+      info.expanded = !info.expanded;
+      if (info.expanded) {
+        el.innerHTML = info.full;
+        if (btn) btn.innerHTML = 'Show less notes ↑';
+        showToast('Full chapter notes revealed');
+      } else {
+        el.innerHTML = info.preview;
+        if (btn) btn.innerHTML = 'Read chapter notes →';
+      }
+    },
     openReadMore: function(bookId) {
-      showToast('Opening full chapter reader...');
-      // Optional deep dive reader
+      window.rabbitApp.toggleInsightExpand(bookId);
     }
   };
 

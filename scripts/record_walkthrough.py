@@ -98,6 +98,7 @@ def build_walkthrough():
         f.write('''<!doctype html><html><head><link rel="stylesheet" href="./rabbit-shell.css"><style>body{background:#050505;margin:0;}</style></head><body>
         <div id="app"></div>
         <script src="./rabbit-config.js"></script>
+        <script src="./rabbit-embedded-covers.js"></script>
         <script src="./rabbit-catalog-v2.js"></script>
         <script src="./rabbit-loader.js"></script>
         <script src="./rabbit-rabbitverse.js"></script>
@@ -125,6 +126,7 @@ def build_walkthrough():
         f.write('''<!doctype html><html><head><link rel="stylesheet" href="./rabbit-shell.css"><style>body{background:#050505;margin:0;}</style></head><body>
         <div id="app"></div>
         <script src="./rabbit-config.js"></script>
+        <script src="./rabbit-embedded-covers.js"></script>
         <script src="./rabbit-catalog-v2.js"></script>
         <script src="./rabbit-loader.js"></script>
         <script src="./rabbit-rabbitverse.js"></script>
@@ -158,6 +160,7 @@ def build_walkthrough():
         f.write('''<!doctype html><html><head><link rel="stylesheet" href="./rabbit-shell.css"><style>body{background:#050505;margin:0;}</style></head><body>
         <div id="app"></div>
         <script src="./rabbit-config.js"></script>
+        <script src="./rabbit-embedded-covers.js"></script>
         <script src="./rabbit-catalog-v2.js"></script>
         <script src="./rabbit-loader.js"></script>
         <script src="./rabbit-rabbitverse.js"></script>

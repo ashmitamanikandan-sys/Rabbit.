@@ -429,7 +429,7 @@ button {
 .rabbit-cover-frame img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   border-radius: 10px;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -814,60 +814,251 @@ button {
   color: var(--rabbit-muted);
 }
 
-.rabbit-warren-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
+.rabbit-warren-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--rabbit-lilac);
+  background: rgba(188, 166, 255, 0.1);
+  border: 1px solid rgba(188, 166, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
 }
 
-.rabbit-warren-card {
-  background-color: #0c0b12;
-  border: 1px solid var(--rabbit-border);
-  border-radius: 16px;
-  padding: 24px;
+.rabbit-warren-social-feed {
+  max-width: 620px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  transition: all 0.25s ease;
+  gap: 28px;
 }
 
-.rabbit-warren-card:hover {
-  border-color: var(--rabbit-border-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+.rabbit-warren-social-post {
+  background-color: #0d0c14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.rabbit-warren-book-tag {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--rabbit-lilac);
-  letter-spacing: 0.3px;
+.rabbit-warren-social-post:hover {
+  border-color: rgba(188, 166, 255, 0.25);
 }
 
-.rabbit-warren-quote {
-  font-family: var(--rabbit-font-serif);
-  font-size: 18px;
-  line-height: 1.45;
-  color: var(--rabbit-text);
-  border-left: 2px solid var(--rabbit-lilac);
-  padding-left: 14px;
-}
-
-.rabbit-warren-reflection {
-  font-size: 14px;
-  line-height: 1.65;
-  color: #D6D1E3;
-}
-
-.rabbit-warren-footer {
+.rabbit-warren-post-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 14px;
+}
+
+.rabbit-warren-author-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rabbit-warren-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #0A0910;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.rabbit-warren-author-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.rabbit-warren-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rabbit-warren-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rabbit-text);
+}
+
+.rabbit-warren-handle {
+  font-size: 13px;
+  color: var(--rabbit-muted);
+}
+
+.rabbit-warren-time {
   font-size: 12px;
   color: var(--rabbit-subtle);
+}
+
+.rabbit-warren-book-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rabbit-lilac);
+  background: rgba(188, 166, 255, 0.12);
+  border: 1px solid rgba(188, 166, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.rabbit-warren-post-photo {
+  width: 100%;
+  max-height: 440px;
+  border-radius: 12px;
+  object-fit: cover;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  display: block;
+}
+
+.rabbit-warren-text-quote {
+  font-family: var(--rabbit-font-serif);
+  font-size: 20px;
+  line-height: 1.55;
+  color: #F7F4FF;
+  padding: 24px 28px;
+  background: rgba(188, 166, 255, 0.05);
+  border-left: 3px solid var(--rabbit-lilac);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.rabbit-warren-caption {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #EDE8F5;
+  margin-bottom: 16px;
+}
+
+.rabbit-warren-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rabbit-warren-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  color: var(--rabbit-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.rabbit-warren-action-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: all 0.2s ease;
+}
+
+.rabbit-warren-action-btn:hover {
+  color: var(--rabbit-text);
+  transform: translateY(-1px);
+}
+
+.rabbit-warren-action-btn.liked {
+  color: #FF5A78;
+}
+
+.rabbit-warren-action-btn.liked svg {
+  fill: #FF5A78;
+  stroke: #FF5A78;
+}
+
+.rabbit-warren-action-btn.saved {
+  color: var(--rabbit-lilac);
+}
+
+.rabbit-warren-action-btn.saved svg {
+  fill: var(--rabbit-lilac);
+}
+
+.rabbit-warren-comments-preview {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rabbit-warren-comment-row {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #D6D1E3;
+}
+
+.rabbit-warren-comment-author {
+  font-weight: 700;
+  color: #F7F4FF;
+  margin-right: 6px;
+}
+
+.rabbit-warren-quick-comment {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.rabbit-warren-comment-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #F7F4FF;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.rabbit-warren-comment-input:focus {
+  border-color: var(--rabbit-lilac);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.rabbit-warren-comment-btn {
+  background: rgba(188, 166, 255, 0.15);
+  border: 1px solid rgba(188, 166, 255, 0.3);
+  color: var(--rabbit-lilac);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rabbit-warren-comment-btn:hover {
+  background: var(--rabbit-lilac);
+  color: #0A0910;
 }
 
 /* ==========================================================================
