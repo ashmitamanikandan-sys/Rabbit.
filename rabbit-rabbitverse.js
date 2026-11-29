@@ -29,30 +29,30 @@
   // Authentic Pisces constellation nodes (normalized 0 to 1)
   var PISCES_STARS = [
     // Knot / Vertex
-    { id: 'alrescha', name: 'Alrescha', nx: 0.50, ny: 0.78, r: 4.5, book: 'Meditations', ch: 'Ch. 4 — The Inner Citadel', label: 'Core Reflection' },
+    { id: 'alrescha', bookId: 'meditations', name: 'Alrescha', nx: 0.50, ny: 0.78, r: 4.5, book: 'Meditations', ch: 'Ch. 4 — The Inner Citadel', label: 'Core Reflection' },
 
     // Western Ribbon to the Circlet
-    { id: 'xi_psc', name: 'ξ Piscium', nx: 0.58, ny: 0.70, r: 3.2, book: 'Atomic Habits', ch: 'Ch. 1 — Tiny Adjustments', label: 'Identity & Habit' },
-    { id: 'nu_psc', name: 'ν Piscium', nx: 0.65, ny: 0.62, r: 3.2, book: 'Deep Work', ch: 'Ch. 2 — Depth Over Distraction', label: 'Focus & Ritual' },
-    { id: 'mu_psc', name: 'μ Piscium', nx: 0.72, ny: 0.54, r: 3.4, book: 'The Psychology of Money', ch: 'Ch. 3 — Never Enough', label: 'Wisdom & Wealth' },
+    { id: 'xi_psc', bookId: 'atomic-habits', name: 'ξ Piscium', nx: 0.58, ny: 0.70, r: 3.2, book: 'Atomic Habits', ch: 'Ch. 1 — Tiny Adjustments', label: 'Identity & Habit' },
+    { id: 'nu_psc', bookId: 'deep-work', name: 'ν Piscium', nx: 0.65, ny: 0.62, r: 3.2, book: 'Deep Work', ch: 'Ch. 2 — Depth Over Distraction', label: 'Focus & Ritual' },
+    { id: 'mu_psc', bookId: 'the-psychology-of-money', name: 'μ Piscium', nx: 0.72, ny: 0.54, r: 3.4, book: 'The Psychology of Money', ch: 'Ch. 3 — Never Enough', label: 'Wisdom & Wealth' },
 
     // The Circlet of Pisces (Western Fish Ring)
-    { id: 'circlet_1', name: 'γ Piscium', nx: 0.78, ny: 0.44, r: 3.8, book: 'Dune', ch: 'Part 1 — Fear is the Mind-Killer', label: 'Will & Survival' },
-    { id: 'circlet_2', name: 'θ Piscium', nx: 0.85, ny: 0.40, r: 3.6, book: 'Neuromancer', ch: 'Ch. 1 — The Matrix', label: 'Digital Frontier' },
-    { id: 'circlet_3', name: 'ι Piscium', nx: 0.88, ny: 0.31, r: 3.6, book: 'Fahrenheit 451', ch: 'Part 1 — The Hearth & Salamander', label: 'Freedom of Thought' },
-    { id: 'circlet_4', name: '19 Piscium', nx: 0.84, ny: 0.23, r: 3.4, book: 'Snow Crash', ch: 'Ch. 1 — The Deliverator', label: 'Virtual Worlds' },
-    { id: 'circlet_5', name: 'λ Piscium', nx: 0.76, ny: 0.25, r: 3.6, book: 'Foundation', ch: 'Part 1 — Psychohistory', label: 'Calculated Future' },
-    { id: 'circlet_6', name: 'κ Piscium', nx: 0.73, ny: 0.35, r: 3.8, book: 'Hyperion', ch: 'Ch. 1 — The Pilgrim Story', label: 'Cosmic Pilgrimage' },
+    { id: 'circlet_1', bookId: 'dune', name: 'γ Piscium', nx: 0.78, ny: 0.44, r: 3.8, book: 'Dune', ch: 'Part 1 — Fear is the Mind-Killer', label: 'Will & Survival' },
+    { id: 'circlet_2', bookId: 'neuromancer', name: 'θ Piscium', nx: 0.85, ny: 0.40, r: 3.6, book: 'Neuromancer', ch: 'Ch. 1 — The Matrix', label: 'Digital Frontier' },
+    { id: 'circlet_3', bookId: 'fahrenheit-451', name: 'ι Piscium', nx: 0.88, ny: 0.31, r: 3.6, book: 'Fahrenheit 451', ch: 'Part 1 — The Hearth & Salamander', label: 'Freedom of Thought' },
+    { id: 'circlet_4', bookId: 'snow-crash', name: '19 Piscium', nx: 0.84, ny: 0.23, r: 3.4, book: 'Snow Crash', ch: 'Ch. 1 — The Deliverator', label: 'Virtual Worlds' },
+    { id: 'circlet_5', bookId: 'foundation', name: 'λ Piscium', nx: 0.76, ny: 0.25, r: 3.6, book: 'Foundation', ch: 'Part 1 — Psychohistory', label: 'Calculated Future' },
+    { id: 'circlet_6', bookId: 'hyperion', name: 'κ Piscium', nx: 0.73, ny: 0.35, r: 3.8, book: 'Hyperion', ch: 'Ch. 1 — The Pilgrim Story', label: 'Cosmic Pilgrimage' },
 
     // Northern Ribbon to Northern Fish
-    { id: 'delta_psc', name: 'δ Piscium', nx: 0.42, ny: 0.66, r: 3.2, book: 'Siddhartha', ch: 'Ch. 1 — The Brahmin Son', label: 'Awakening' },
-    { id: 'epsilon_psc', name: 'ε Piscium', nx: 0.35, ny: 0.54, r: 3.4, book: 'Gitanjali', ch: 'Song 1 — Thou Hast Made Me Endless', label: 'Lyric Wonder' },
-    { id: 'zeta_psc', name: 'ζ Piscium', nx: 0.29, ny: 0.43, r: 3.6, book: 'Thirukkural', ch: 'Part 1 — The Praise of God', label: 'Timeless Ethics' },
+    { id: 'delta_psc', bookId: 'siddhartha', name: 'δ Piscium', nx: 0.42, ny: 0.66, r: 3.2, book: 'Siddhartha', ch: 'Ch. 1 — The Brahmin Son', label: 'Awakening' },
+    { id: 'epsilon_psc', bookId: 'gitanjali', name: 'ε Piscium', nx: 0.35, ny: 0.54, r: 3.4, book: 'Gitanjali', ch: 'Song 1 — Thou Hast Made Me Endless', label: 'Lyric Wonder' },
+    { id: 'zeta_psc', bookId: 'thirukkural', name: 'ζ Piscium', nx: 0.29, ny: 0.43, r: 3.6, book: 'Thirukkural', ch: 'Part 1 — The Praise of God', label: 'Timeless Ethics' },
 
     // Northern Fish (Triangle)
-    { id: 'north_1', name: 'η Piscium', nx: 0.23, ny: 0.34, r: 3.8, book: 'Frankenstein', ch: 'Ch. 4 — The Spark of Being', label: 'Creation & Consequence' },
-    { id: 'north_2', name: 'ρ Piscium', nx: 0.16, ny: 0.26, r: 3.4, book: 'The Time Machine', ch: 'Ch. 3 — Forward in Time', label: 'Fourth Dimension' },
-    { id: 'north_3', name: 'ψ Piscium', nx: 0.22, ny: 0.19, r: 3.6, book: 'The Picture of Dorian Gray', ch: 'Ch. 2 — Youth & Art', label: 'Ephemeral Beauty' }
+    { id: 'north_1', bookId: 'frankenstein', name: 'η Piscium', nx: 0.23, ny: 0.34, r: 3.8, book: 'Frankenstein', ch: 'Ch. 4 — The Spark of Being', label: 'Creation & Consequence' },
+    { id: 'north_2', bookId: 'the-time-machine', name: 'ρ Piscium', nx: 0.16, ny: 0.26, r: 3.4, book: 'The Time Machine', ch: 'Ch. 3 — Forward in Time', label: 'Fourth Dimension' },
+    { id: 'north_3', bookId: 'the-picture-of-dorian-gray', name: 'ψ Piscium', nx: 0.22, ny: 0.19, r: 3.6, book: 'The Picture of Dorian Gray', ch: 'Ch. 2 — Youth & Art', label: 'Ephemeral Beauty' }
   ];
 
   // Connecting lines between star indices
@@ -245,23 +245,35 @@
         <strong style="font-family:'Newsreader',Georgia,serif;font-size:20px;color:#F7F4FF;">${star.book}</strong>
         <span style="font-size:13px;color:#9E96B0;">${star.ch}</span>
       </div>
-      <button onclick="window.rabbitApp.jumpToBook('${star.book}')" style="margin-left:auto;background:rgba(188,166,255,0.15);border:1px solid #BCA6FF;color:#BCA6FF;padding:6px 14px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">Read Chapter →</button>
+      <button onclick="window.rabbitApp.jumpToBook('${star.bookId || star.book.toLowerCase().replace(/\s+/g, '-')}')" style="margin-left:auto;background:rgba(188,166,255,0.15);border:1px solid #BCA6FF;color:#BCA6FF;padding:6px 14px;border-radius:9999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">Read Chapter →</button>
     `;
     card.classList.add('visible');
   }
 
   window.Rabbitverse = {
-    init: function(canvasElement) {
-      canvas = canvasElement;
-      if (!canvas) return;
+    init: function(target) {
+      if (typeof target === 'string') {
+        var el = document.getElementById(target);
+        if (el) {
+          canvas = el.tagName.toLowerCase() === 'canvas' ? el : el.querySelector('canvas') || el;
+        }
+      } else if (target && target.tagName) {
+        canvas = target.tagName.toLowerCase() === 'canvas' ? target : target.querySelector('canvas') || target;
+      }
+      if (!canvas || !canvas.getContext) return;
       ctx = canvas.getContext('2d');
 
       initBackgroundStars();
       resize();
 
+      window.removeEventListener('resize', resize);
       window.addEventListener('resize', resize);
+      canvas.removeEventListener('mousemove', handlePointerMove);
       canvas.addEventListener('mousemove', handlePointerMove);
+      canvas.removeEventListener('click', handlePointerClick);
       canvas.addEventListener('click', handlePointerClick);
+
+      this.start();
     },
 
     start: function() {

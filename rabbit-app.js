@@ -124,9 +124,7 @@
         <div class="rabbit-landing-content">
           <div class="rabbit-eyebrow">WELCOME TO RABBIT</div>
           <div class="rabbit-sidebar-logo" style="margin-bottom:28px;">
-            <div class="wordmark" style="font-weight:900;font-size:32px;letter-spacing:-1.4px;display:flex;align-items:baseline;position:relative;">
-              RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT
-            </div>
+            <div class="wordmark" style="font-weight:900;font-size:32px;letter-spacing:-1.4px;display:flex;align-items:baseline;position:relative;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
           </div>
           <h1 class="rabbit-hero-title">Go down<br>the <span class="accent">rabbit hole.</span></h1>
           <p class="rabbit-hero-desc">A feed of ideas worth getting lost in. Find your next obsession, one chapter at a time.</p>
@@ -235,9 +233,7 @@
         <aside class="rabbit-sidebar" id="rabbit-sidebar">
           <div class="rabbit-sidebar-top">
             <div class="rabbit-sidebar-logo" onclick="window.rabbitApp.switchTab('home')" aria-label="RABBIT Home">
-              <div class="wordmark compact" style="font-weight:900;font-size:22px;letter-spacing:-1px;color:#F7F4FF;">
-                <span class="ear-b">B</span><span class="ear-b second">B</span>
-              </div>
+              <div class="wordmark" style="font-weight:900;font-size:16px;letter-spacing:-1px;display:flex;align-items:baseline;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
             </div>
 
             <nav class="rabbit-sidebar-nav" aria-label="Main Destinations">
@@ -1025,12 +1021,13 @@
     container.innerHTML = `
       <div class="rabbit-rabbitverse-view">
         <header class="rabbit-page-header" style="position:relative;z-index:10;">
+          <div class="rabbit-eyebrow" style="color:var(--rabbit-lilac);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:6px;">CELESTIAL CONSTELLATION</div>
           <h1 class="rabbit-page-title">Rabbitverse</h1>
-          <p class="rabbit-page-tagline">Your reading universe charted in the celestial Pisces constellation.</p>
+          <p class="rabbit-page-tagline">Your reading universe charted in the celestial Pisces constellation. Click any star to travel to that chapter.</p>
         </header>
 
-        <div class="rabbit-canvas-wrapper" id="rabbitverse-canvas-container">
-          <canvas id="rabbit-starfield-canvas"></canvas>
+        <div class="rabbit-canvas-wrapper" id="rabbitverse-canvas-container" style="position:relative;width:100%;height:calc(100vh - 200px);min-height:550px;background:#050505;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
+          <canvas id="rabbit-starfield-canvas" style="width:100%;height:100%;display:block;"></canvas>
           <div class="rabbit-star-info-card" id="rabbit-star-info-card"></div>
         </div>
       </div>
@@ -1038,7 +1035,8 @@
 
     if (window.Rabbitverse && typeof window.Rabbitverse.init === 'function') {
       setTimeout(function() {
-        window.Rabbitverse.init('rabbitverse-canvas-container');
+        var c = document.getElementById('rabbit-starfield-canvas');
+        window.Rabbitverse.init(c || 'rabbitverse-canvas-container');
       }, 50);
     }
   }
@@ -1053,47 +1051,58 @@
     rawCatalog.forEach(function(b) { catalogMap[b.id] = b; });
 
     container.innerHTML = `
-      <div class="rabbit-profile-view">
-        <header class="rabbit-page-header">
-          <h1 class="rabbit-page-title">Reader Sanctuary</h1>
-          <p class="rabbit-page-tagline">Your saved reflections, followed journeys, and personal reading telemetry.</p>
+      <div class="rabbit-profile-view" style="max-width:960px;margin:0 auto;padding:40px 24px 80px;">
+        <header class="rabbit-profile-header" style="display:flex;align-items:center;gap:24px;margin-bottom:36px;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div class="rabbit-avatar-circle" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg, #1d1829 0%, #2e2447 100%);border:2px solid #BCA6FF;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 0 20px rgba(188,166,255,0.3);">
+            🐇
+          </div>
+          <div>
+            <h1 class="rabbit-page-title" style="margin:0 0 6px;font-size:28px;">Curious Reader</h1>
+            <p class="rabbit-page-tagline" style="margin:0;color:var(--rabbit-muted);font-size:14px;">@curious_reader • Following curiosity across the Pisces Constellation</p>
+          </div>
+          <button type="button" onclick="window.rabbitApp.switchTab('rabbitverse')" style="margin-left:auto;background:rgba(188,166,255,0.12);border:1px solid #BCA6FF;color:#BCA6FF;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.2s;">
+            <span>✦ View Rabbitverse</span>
+          </button>
         </header>
 
-        <div class="rabbit-profile-stats">
-          <div class="rabbit-stat-card">
-            <span class="rabbit-stat-value">${savedList.length}</span>
-            <span class="rabbit-stat-label">Saved in Library</span>
+        <div class="rabbit-profile-stats" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:16px;margin-bottom:40px;">
+          <div class="rabbit-stat-card" style="background:#14121b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;text-align:center;">
+            <span class="rabbit-stat-value" style="display:block;font-size:32px;font-weight:800;color:#F7F4FF;font-family:'Newsreader',Georgia,serif;">${savedList.length}</span>
+            <span class="rabbit-stat-label" style="font-size:12px;color:var(--rabbit-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Saved in Library</span>
           </div>
-          <div class="rabbit-stat-card">
-            <span class="rabbit-stat-value">${state.likedBooks.size}</span>
-            <span class="rabbit-stat-label">Liked Chapters</span>
+          <div class="rabbit-stat-card" style="background:#14121b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;text-align:center;">
+            <span class="rabbit-stat-value" style="display:block;font-size:32px;font-weight:800;color:#BCA6FF;font-family:'Newsreader',Georgia,serif;">${state.likedBooks.size}</span>
+            <span class="rabbit-stat-label" style="font-size:12px;color:var(--rabbit-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Liked Chapters</span>
           </div>
-          <div class="rabbit-stat-card">
-            <span class="rabbit-stat-value">${followedList.length}</span>
-            <span class="rabbit-stat-label">Followed Authors</span>
+          <div class="rabbit-stat-card" style="background:#14121b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;text-align:center;">
+            <span class="rabbit-stat-value" style="display:block;font-size:32px;font-weight:800;color:#F7F4FF;font-family:'Newsreader',Georgia,serif;">14</span>
+            <span class="rabbit-stat-label" style="font-size:12px;color:var(--rabbit-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Pisces Stars Charted</span>
           </div>
-          <div class="rabbit-stat-card">
-            <span class="rabbit-stat-value">${state.joinedClubs.size}</span>
-            <span class="rabbit-stat-label">Active Clubs</span>
+          <div class="rabbit-stat-card" style="background:#14121b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;text-align:center;">
+            <span class="rabbit-stat-value" style="display:block;font-size:32px;font-weight:800;color:#F7F4FF;font-family:'Newsreader',Georgia,serif;">${state.joinedClubs.size}</span>
+            <span class="rabbit-stat-label" style="font-size:12px;color:var(--rabbit-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Active Clubs</span>
           </div>
         </div>
 
         <section class="rabbit-profile-section">
-          <h3 class="rabbit-section-heading">Saved Library (${savedList.length})</h3>
-          <div class="rabbit-saved-grid">
-            ${savedList.length === 0 ? '<p style="color:var(--rabbit-muted);">No books saved yet. Tap the bookmark on any chapter in the feed to save it.</p>' : ''}
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <h3 class="rabbit-section-heading" style="margin:0;font-size:20px;font-family:'Newsreader',Georgia,serif;">Saved Library (${savedList.length})</h3>
+            <span style="font-size:12px;color:var(--rabbit-muted);">Full Original Editions</span>
+          </div>
+          <div class="rabbit-saved-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:20px;">
+            ${savedList.length === 0 ? '<p style="color:var(--rabbit-muted);grid-column:1/-1;">No books saved yet. Tap the bookmark on any chapter in the feed to save it to your sanctuary.</p>' : ''}
             ${savedList.map(function(id) {
-              var book = catalogMap[id] || { id: id, title: id.replace(/-/g, ' '), author: 'Unknown Author', genre: 'Philosophy' };
+              var book = catalogMap[id] || { id: id, title: id.replace(/-/g, ' '), author: 'Curated Author', genre: 'Philosophy' };
               var coverUrl = resolveCoverUrl(book);
               return `
-                <div class="rabbit-saved-card" onclick="window.rabbitApp.jumpToBook('${book.id}')">
-                  <div class="rabbit-saved-cover">
-                    ${coverUrl ? `<img src="${coverUrl}" alt="${book.title}" loading="lazy">` : renderTypographicCoverMarkup(book)}
+                <div class="rabbit-saved-card" onclick="window.rabbitApp.jumpToBook('${book.id}')" style="background:#14121b;border:1px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform 0.2s, border-color 0.2s;">
+                  <div class="rabbit-saved-cover" style="width:100%;aspect-ratio:2/3;overflow:hidden;background:#0d0a14;">
+                    ${coverUrl ? `<img src="${coverUrl}" alt="${book.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">` : renderTypographicCoverMarkup(book)}
                   </div>
-                  <div class="rabbit-saved-info">
-                    <span class="rabbit-saved-genre">${book.genre}</span>
-                    <h4 class="rabbit-saved-title">${book.title}</h4>
-                    <span class="rabbit-saved-author">${book.author}</span>
+                  <div class="rabbit-saved-info" style="padding:14px;">
+                    <span class="rabbit-saved-genre" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#BCA6FF;font-weight:700;">${book.genre}</span>
+                    <h4 class="rabbit-saved-title" style="margin:4px 0 2px;font-size:15px;color:#F7F4FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${book.title}</h4>
+                    <span class="rabbit-saved-author" style="font-size:12px;color:var(--rabbit-muted);">${book.author}</span>
                   </div>
                 </div>
               `;
@@ -1106,11 +1115,14 @@
 
   function jumpToBook(bookId) {
     state.activeTab = 'home';
+    state.screen = 'app';
     mountAppShell();
     setTimeout(function() {
       var target = document.getElementById('book-' + bookId);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }, 120);
   }
