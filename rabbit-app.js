@@ -123,8 +123,10 @@
       <div class="rabbit-landing-screen">
         <div class="rabbit-landing-content">
           <div class="rabbit-eyebrow">WELCOME TO RABBIT</div>
-          <div class="rabbit-sidebar-logo" style="margin-bottom:28px;">
-            <div class="wordmark" style="font-weight:900;font-size:32px;letter-spacing:-1.4px;display:flex;align-items:baseline;position:relative;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
+          <div class="rabbit-welcome-logo" style="margin:28px 0 18px;">
+            <div class="wordmark" aria-label="RABBIT">
+              <img class="rabbit-original-logo" alt="RABBIT" src="./assets/rabbit-og-logo.png" style="width:175px;max-width:60vw;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 4px 20px rgba(167, 139, 250, 0.2));cursor:pointer;">
+            </div>
           </div>
           <h1 class="rabbit-hero-title">Go down<br>the <span class="accent">rabbit hole.</span></h1>
           <p class="rabbit-hero-desc">A feed of ideas worth getting lost in. Find your next obsession, one chapter at a time.</p>
@@ -232,8 +234,8 @@
         <!-- Persistent Left Desktop Sidebar (Icon-Only, 72px) -->
         <aside class="rabbit-sidebar" id="rabbit-sidebar">
           <div class="rabbit-sidebar-top">
-            <div class="rabbit-sidebar-logo" onclick="window.rabbitApp.switchTab('home')" aria-label="RABBIT Home">
-              <div class="wordmark" style="font-weight:900;font-size:18px;letter-spacing:-1px;display:flex;align-items:baseline;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
+            <div class="rabbit-sidebar-logo" onclick="window.rabbitApp.switchTab('home')" aria-label="RABBIT Home" style="cursor:pointer;display:flex;justify-content:center;align-items:center;padding:0 8px;">
+              <img class="rabbit-sidebar-og-logo" alt="RABBIT" src="./assets/rabbit-og-logo.png" style="width:52px;max-width:100%;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 10px rgba(188,166,255,0.2));">
             </div>
 
             <nav class="rabbit-sidebar-nav" aria-label="Main Destinations">
