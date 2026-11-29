@@ -233,7 +233,7 @@
         <aside class="rabbit-sidebar" id="rabbit-sidebar">
           <div class="rabbit-sidebar-top">
             <div class="rabbit-sidebar-logo" onclick="window.rabbitApp.switchTab('home')" aria-label="RABBIT Home">
-              <div class="wordmark" style="font-weight:900;font-size:16px;letter-spacing:-1px;display:flex;align-items:baseline;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
+              <div class="wordmark" style="font-weight:900;font-size:18px;letter-spacing:-1px;display:flex;align-items:baseline;">RA<span class="ear-b">B</span><span class="ear-b second">B</span>IT<span class="accent" style="color:#BCA6FF;">.</span></div>
             </div>
 
             <nav class="rabbit-sidebar-nav" aria-label="Main Destinations">
@@ -400,10 +400,39 @@
     state.renderedCount = end;
   }
 
+var VERIFIED_COVERS = {
+    'emotional-intelligence': 'https://covers.openlibrary.org/b/isbn/9780553383713-L.jpg',
+    'atomic-habits': 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg',
+    'the-psychology-of-money': 'https://covers.openlibrary.org/b/isbn/9780857197689-L.jpg',
+    'the-48-laws-of-power': 'https://covers.openlibrary.org/b/isbn/9780140280197-L.jpg',
+    'the-subtle-art-of-not-giving-a-fuck': 'https://covers.openlibrary.org/b/id/8231996-L.jpg',
+    'surrounded-by-idiots': 'https://covers.openlibrary.org/b/id/10255860-L.jpg',
+    'meditations': 'https://covers.openlibrary.org/b/isbn/9780140449334-L.jpg',
+    'deep-work': 'https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg',
+    'dune': 'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg',
+    'thinking-fast-and-slow': 'https://covers.openlibrary.org/b/isbn/9780374533557-L.jpg',
+    'the-power-of-habit': 'https://covers.openlibrary.org/b/isbn/9780812981605-L.jpg',
+    'the-body-keeps-the-score': 'https://covers.openlibrary.org/b/isbn/9780143127741-L.jpg',
+    'flow': 'https://covers.openlibrary.org/b/isbn/9780061339202-L.jpg',
+    'quiet-power-of-introverts': 'https://covers.openlibrary.org/b/isbn/9780307352156-L.jpg',
+    'man-search-for-meaning': 'https://covers.openlibrary.org/b/isbn/9780807014295-L.jpg',
+    'sapiens': 'https://covers.openlibrary.org/b/isbn/9780062316097-L.jpg',
+    'mindset-psychology-of-success': 'https://covers.openlibrary.org/b/isbn/9780345472327-L.jpg',
+    'predictably-irrational': 'https://covers.openlibrary.org/b/isbn/9780061353246-L.jpg',
+    'the-laws-of-human-nature': 'https://covers.openlibrary.org/b/isbn/9780525428145-L.jpg',
+    'the-art-of-seduction': 'https://covers.openlibrary.org/b/isbn/9780142001196-L.jpg',
+    'influence-psychology-of-persuasion': 'https://covers.openlibrary.org/b/isbn/9780061241895-L.jpg',
+    'nudge': 'https://covers.openlibrary.org/b/isbn/9780143115267-L.jpg',
+    'blink-power-of-thinking': 'https://covers.openlibrary.org/b/isbn/9780316010665-L.jpg',
+    'switch-how-to-change': 'https://covers.openlibrary.org/b/isbn/9780385528757-L.jpg'
+  };
+
   // Helper: resolve authentic high-resolution book cover
   function resolveCoverUrl(book) {
     if (!book) return '';
-    // Check if extracted base64 cover exists for instant local loading
+    if (VERIFIED_COVERS[book.id]) {
+      return VERIFIED_COVERS[book.id];
+    }
     if (window.RABBIT_EMBEDDED_COVERS) {
       if (window.RABBIT_EMBEDDED_COVERS[book.id]) return window.RABBIT_EMBEDDED_COVERS[book.id].cover;
       var shortId = book.id.split('-')[0];
@@ -411,7 +440,6 @@
     }
     var url = book.cover_url || book.cover || '';
     if (!url) return '';
-    // Upgrade Open Library covers to large high-resolution (-L.jpg)
     if (url.indexOf('covers.openlibrary.org') !== -1 && url.endsWith('-M.jpg')) {
       return url.substring(0, url.length - 6) + '-L.jpg';
     }
@@ -473,7 +501,7 @@
     // High-resolution authentic book cover with graceful fallback
     var resolvedCover = resolveCoverUrl(book);
     var coverMarkup = resolvedCover ? `
-      <img src="${resolvedCover}" alt="${book.title} cover" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" onerror="if(this.src.endsWith('-L.jpg')){ this.src=this.src.replace('-L.jpg', '-M.jpg'); } else { this.onerror=null; this.parentElement.innerHTML=\`${renderTypographicCoverMarkup(book)}\`; }">
+      <img src="${resolvedCover}" alt="${book.title} cover" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" onerror="window.rabbitApp.handleCoverError(this, '${book.id}')">
     ` : renderTypographicCoverMarkup(book);
 
     el.innerHTML = `
@@ -537,6 +565,23 @@
     `;
 
     return el;
+  }
+
+
+  function handleCoverError(img, bookId) {
+    if (!img) return;
+    if (img.src && img.src.indexOf('-L.jpg') !== -1) {
+      img.src = img.src.replace('-L.jpg', '-M.jpg');
+      return;
+    }
+    img.onerror = null;
+    var container = img.closest('.rabbit-cover-frame') || img.parentElement;
+    if (container) {
+      var book = (state.feedBooks || []).find(function(b) { return b.id === bookId; }) ||
+                 (window.RABBIT_CATALOG || []).find(function(b) { return b.id === bookId; }) ||
+                 { title: 'RABBIT Book', author: '', genre: 'Reading' };
+      container.innerHTML = renderTypographicCoverMarkup(book);
+    }
   }
 
   function renderTypographicCoverMarkup(book) {
@@ -1191,6 +1236,7 @@
     submitComment: submitComment,
     toggleClub: toggleClub,
     jumpToBook: jumpToBook,
+    handleCoverError: handleCoverError,
     showToast: showToast,
     toggleWarrenLike: toggleWarrenLike,
     toggleWarrenSave: toggleWarrenSave,

@@ -3562,7 +3562,7 @@
     "title": "Emotional Intelligence",
     "author": "Daniel Goleman",
     "genre": "The Human Mind",
-    "cover_url": "https://covers.openlibrary.org/b/id/8231800-M.jpg",
+    "cover_url": "https://covers.openlibrary.org/b/isbn/9780553383713-L.jpg",
     "public_domain": false,
     "fiction": false,
     "chapters": [

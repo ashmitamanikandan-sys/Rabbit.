@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
 
   <!-- Core Unified Shell & Layout Styles -->
-  <link rel="stylesheet" href="./rabbit-shell.css?v=2.6.0">
+  <link rel="stylesheet" href="./rabbit-shell.css?v=2.6.5">
 
   <style>
     /* Invariant Official RABBIT Wordmark & Double-B Animated Rabbit Ear Motif */
@@ -24,6 +24,7 @@
       position: relative;
       user-select: none;
       cursor: pointer;
+      color: #F7F4FF;
     }
     .ear-b {
       position: relative;
@@ -33,18 +34,19 @@
     .ear-b:before {
       content: '';
       position: absolute;
-      width: 5px;
-      height: 16px;
-      border: 2px solid #BCA6FF;
+      width: 0.22em;
+      height: 0.68em;
+      border: 0.08em solid #BCA6FF;
       border-radius: 90% 90% 30% 30%;
-      top: -12px;
-      left: 4px;
+      top: -0.52em;
+      left: 0.16em;
       transform-origin: bottom;
       animation: ear 5.5s ease-in-out infinite;
       background: transparent;
+      box-sizing: border-box;
     }
     .ear-b.second:before {
-      left: 4px;
+      left: 0.18em;
       animation-delay: 1.4s;
     }
     .wordmark:hover .ear-b:before {
@@ -72,11 +74,11 @@
   <div id="app"></div>
 
   <!-- Catalog & Application Engines -->
-  <script src="./rabbit-config.js?v=2.6.0"></script>
-  <script src="./rabbit-embedded-covers.js?v=2.6.0"></script>
-  <script src="./rabbit-catalog-v2.js?v=2.6.0"></script>
-  <script src="./rabbit-loader.js?v=2.6.0"></script>
-  <script src="./rabbit-rabbitverse.js?v=2.6.0"></script>
-  <script src="./rabbit-app.js?v=2.6.0"></script>
+  <script src="./rabbit-config.js?v=2.6.5"></script>
+  <script src="./rabbit-embedded-covers.js?v=2.6.5"></script>
+  <script src="./rabbit-catalog-v2.js?v=2.6.5"></script>
+  <script src="./rabbit-loader.js?v=2.6.5"></script>
+  <script src="./rabbit-rabbitverse.js?v=2.6.5"></script>
+  <script src="./rabbit-app.js?v=2.6.5"></script>
 </body>
 </html>
