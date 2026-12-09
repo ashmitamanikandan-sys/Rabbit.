@@ -1,0 +1,49 @@
+name: Deploy Rabbit to Hugging Face
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rabbit-huggingface
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare static website
+        run: |
+          mkdir -p "$RUNNER_TEMP/rabbit-space"
+          cp -- *.html rabbit-*.js rabbit-*.css "$RUNNER_TEMP/rabbit-space/"
+          for dir in assets catalog film; do
+            if [ -d "$dir" ]; then
+              mkdir -p "$RUNNER_TEMP/rabbit-space/$dir"
+              rsync -a --exclude='.*' --exclude='*.py' --exclude='*.sql' --exclude='*.pem' --exclude='*.key' "$dir/" "$RUNNER_TEMP/rabbit-space/$dir/"
+            fi
+          done
+          if [ -f extracted_covers.json ]; then cp extracted_covers.json "$RUNNER_TEMP/rabbit-space/"; fi
+          printf '%s\n' '---' 'title: Rabbit' 'emoji: 🐇' 'colorFrom: purple' 'colorTo: gray' 'sdk: static' 'app_file: index.html' '---' '' '# Rabbit' '' 'Book discovery and reading experiences.' '' 'Source: https://github.com/ashmitamanikandan-sys/Rabbit.' > "$RUNNER_TEMP/rabbit-space/README.md"
+          test -s "$RUNNER_TEMP/rabbit-space/index.html"
+      - name: Upload website to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python -m pip install 'huggingface_hub>=0.27,<2'
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              repo_id="ashmitaaaa95/Rabbit",
+              repo_type="space",
+              folder_path=os.path.join(os.environ["RUNNER_TEMP"], "rabbit-space"),
+              commit_message="Deploy Rabbit from GitHub",
+          )
+          PY
